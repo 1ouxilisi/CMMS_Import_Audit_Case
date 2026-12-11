@@ -1,5 +1,7 @@
 # CMMS Import Audit — runnable case study
 
+![tests](https://github.com/1ouxilisi/CMMS_Import_Audit_Case/actions/workflows/tests.yml/badge.svg)
+
 A small, runnable data-quality audit for a CMMS / maintenance export. It detects a **column-pair swap** (removal/install dates and TSN/CSN) and returns a line-by-line issue list instead of silently “cleaning” rows.
 
 **Sample data, anonymized. Not a client case.** The sample is a 141-row maintenance export from the wider MRO project; the numbers below are reproducible from `data/sample_cmms_export.csv`.
