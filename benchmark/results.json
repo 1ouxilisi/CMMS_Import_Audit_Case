@@ -1,0 +1,42 @@
+[
+  {
+    "rows": 141,
+    "seconds": 1.61,
+    "peak_rss_mb": 70.0,
+    "swap_detected": true,
+    "raw_trust": 4.3,
+    "repaired_trust": 69.5,
+    "usable": 106,
+    "source": "sample"
+  },
+  {
+    "rows": 1410,
+    "seconds": 1.89,
+    "peak_rss_mb": 74.0,
+    "swap_detected": true,
+    "raw_trust": 0.0,
+    "repaired_trust": 94.5,
+    "usable": 1410,
+    "source": "synthetic"
+  },
+  {
+    "rows": 14100,
+    "seconds": 2.87,
+    "peak_rss_mb": 109.0,
+    "swap_detected": true,
+    "raw_trust": 0.0,
+    "repaired_trust": 93.8,
+    "usable": 14100,
+    "source": "synthetic"
+  },
+  {
+    "rows": 141000,
+    "seconds": 17.81,
+    "peak_rss_mb": 450.9,
+    "swap_detected": true,
+    "raw_trust": 0.0,
+    "repaired_trust": 93.7,
+    "usable": 141000,
+    "source": "synthetic"
+  }
+]

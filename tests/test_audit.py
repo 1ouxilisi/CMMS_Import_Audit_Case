@@ -1,0 +1,70 @@
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+import fleet_intel as fi  # noqa: E402
+from src.cli import build_summary  # noqa: E402
+from scorecard import read_any  # noqa: E402
+
+DATA = ROOT / "data" / "sample_cmms_export.csv"
+
+
+def load_rows():
+    df, kind, header_idx = read_any(str(DATA))
+    mapping = fi.map_columns(df)
+    return df, mapping, header_idx, fi.build(df, mapping, swap=False), fi.build(df, mapping, swap=True)
+
+
+def test_reader_detects_preamble_and_columns():
+    df, mapping, header_idx, _, _ = load_rows()
+    assert header_idx == 2
+    assert len(df.columns) == 9
+    assert set(mapping) == {"eng", "pn", "off", "on", "tsn_off", "csn_off", "tsn_on", "csn_on", "note"}
+
+
+def test_raw_and_repaired_metrics():
+    summary, _, _ = build_summary(DATA, name="sample")
+    assert summary["raw_metrics"]["trust"] == 4.3
+    assert summary["raw_metrics"]["usable"] == 5
+    assert summary["repaired_metrics"]["trust"] == 69.5
+    assert summary["repaired_metrics"]["usable"] == 106
+    assert summary["swap_detected"] is True
+
+
+def test_inversion_rates_and_issue_counts():
+    summary, _, _ = build_summary(DATA, name="sample")
+    assert summary["inversion"]["date_rate"] == 0.939
+    assert summary["inversion"]["tsn_rate"] == 0.938
+    assert summary["issue_counts"] == {
+        "性能参数缺失": 42,
+        "日期倒置": 5,
+        "TSN 倒挂": 8,
+        "CSN 倒挂": 5,
+        "关键字段缺失": 3,
+        "重复记录": 21,
+        "区间重叠": 18,
+    }
+
+
+def test_b6059_is_a_valid_repair_example():
+    _, _, _, raw, rep = load_rows()
+    a = next(r for r in raw if r["eng"] == "B-6059" and r["pn"] == "HPT-03")
+    b = next(r for r in rep if r["eng"] == "B-6059" and r["pn"] == "HPT-03")
+    assert a["level"] == "fail"
+    assert (a["off"].isoformat(), a["on"].isoformat()) == ("2025-03-10", "2025-03-25")
+    assert b["level"] == "pass"
+    assert (b["off"].isoformat(), b["on"].isoformat()) == ("2025-03-25", "2025-03-10")
+    assert b["days"] == 15
+
+
+def test_b6036_is_a_mapping_example_not_a_usable_row():
+    _, _, _, raw, rep = load_rows()
+    a = next(r for r in raw if r["eng"] == "B-6036" and r["pn"] == "HPT-05")
+    b = next(r for r in rep if r["eng"] == "B-6036" and r["pn"] == "HPT-05")
+    assert a["level"] == "pass"
+    assert (a["off"].isoformat(), a["on"].isoformat()) == ("2025-05-23", "2025-05-10")
+    assert b["level"] == "fail"
+    assert (b["off"].isoformat(), b["on"].isoformat()) == ("2025-05-10", "2025-05-23")
+    assert any(t == "日期倒置" for t, _, _ in b["issues"])

@@ -1,0 +1,120 @@
+# CMMS Import Audit — runnable case study
+
+A small, runnable data-quality audit for a CMMS / maintenance export. It detects a **column-pair swap** (removal/install dates and TSN/CSN) and returns a line-by-line issue list instead of silently “cleaning” rows.
+
+**Sample data, anonymized. Not a client case.** The sample is a 141-row maintenance export from the wider MRO project; the numbers below are reproducible from `data/sample_cmms_export.csv`.
+
+## Result on the sample
+
+| | Raw export | After one mapping swap |
+|---|---:|---:|
+| Trust score / 100 | 4.3 | 69.5 |
+| Pass / warn / fail | 3 / 5 / 133 | 77 / 35 / 29 |
+| Usable for interval math | 5 | 106 |
+| Unique events | 117 | 117 |
+
+Issue counts after repair: 21 duplicate rows, 18 overlapping intervals, 8 TSN inversions, 5 reversed dates, 5 CSN inversions, 42 missing performance fields, 3 missing key fields.
+
+The detector does **not** edit rows one by one. It compares two builds of the same table — as-is and with the two column pairs swapped — and accepts the swap only when the inversion rates are high and trust improves materially.
+
+## One-row evidence
+
+A useful **success** example is `B-6059 · HPT-03`:
+
+| Field | Raw | Repaired |
+|---|---|---|
+| Off date | 2025-03-10 | 2025-03-25 |
+| On date | 2025-03-25 | 2025-03-10 |
+| TSN off | 407.9 | 498.4 |
+| TSN on | 498.4 | 407.9 |
+| Row level | fail | pass |
+| Days on wing | — | 15 |
+
+`B-6036 · HPT-05` is a **mapping example, not a success case**. Raw off `2025-05-23`, on `2025-05-10`, TSN `846.6 → 771.3` looks like a valid event; after the global swap it becomes off `2025-05-10`, on `2025-05-23`, TSN `771.3 → 846.6` and is correctly flagged as a remaining failure. A global mapping fix can make an individually plausible row invalid — which is why the audit reports 29 remaining failures, not zero.
+
+## Quick start
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+python3 src/cli.py data/sample_cmms_export.csv --out out --name sample --lang en
+python3 -m pytest -q
+python3 benchmark/scale.py
+```
+
+Outputs in `out/`:
+
+- `summary.json` — machine-readable audit result
+- `report.md` — human-readable brief
+- `issues.csv` — one row per detected issue
+- `repaired_rows.csv` — normalized rows after the mapping decision
+
+## Architecture
+
+```text
+CSV / XLSX
+  └─ read_any()          encoding, separator, header-offset detection
+      └─ map_columns()   Chinese/English aliases → canonical fields
+          ├─ build(swap=False)  raw rows + per-row checks
+          └─ build(swap=True)   dates and TSN/CSN pairs swapped as whole columns
+              └─ decide: accept swap only if date/TSN inversion rates are high
+                  └─ analyze()  trust score, usable rows, issue list, windows
+                      └─ summary.json / report.md / issues.csv
+```
+
+Checks include: required keys, date order, TSN direction, CSN direction, missing performance fields, hours/cycle ratio, duplicate rows, overlapping intervals, and abnormally short time on wing.
+
+## Scale benchmark
+
+Measured on this VM, single process, Python 3.12 + pandas, wall time includes interpreter start. `141` uses the real sample; larger sizes use synthetic exports with the same schema and a 100% column swap.
+
+| Rows | Wall time | Peak RSS | Swap detected | Repaired trust | Usable |
+|---:|---:|---:|---|---:|---:|
+| 141 (sample) | 1.61 s | 70.0 MB | yes | 69.5 | 106 |
+| 1,410 | 1.89 s | 74.0 MB | yes | 94.5 | 1,410 |
+| 14,100 | 2.87 s | 109.0 MB | yes | 93.8 | 14,100 |
+| 141,000 | 17.81 s | 450.9 MB | yes | 93.7 | 141,000 |
+
+The 141k-row run is a throughput test, not a quality claim: the synthetic file is intentionally clean apart from the global swap. `build()` still uses `iterrows`; vectorizing it is the obvious next optimization if this needs to run on multi-million-row exports.
+
+## What this is / is not
+
+- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, and a clear mapping-repair decision.
+- **Is not:** an LLM, a RAG system, a production SaaS, or evidence of a real customer engagement.
+- **Not claimed:** that every CMMS export has this exact defect, or that 141k rows is the customer scale. The benchmark only shows the current implementation can process that size on one CPU.
+
+## What I would do next
+
+1. Vectorize `build()` and benchmark 1M rows; add chunked XLSX ingestion.
+2. Add a confidence interval around the repair decision (bootstrap over rows) instead of a single trust delta.
+3. Add an optional LLM layer that turns the issue list into a cited natural-language summary, with a small eval set and a rule-based baseline. The deterministic checks stay authoritative.
+4. Test on one real, anonymized export with a written data-processing agreement.
+
+## Tests
+
+`tests/test_audit.py` covers:
+
+- header offset and 9-column mapping
+- raw 4.3 / 5 usable vs repaired 69.5 / 106 usable
+- inversion rates and issue counts
+- `B-6059` as a valid repair example
+- `B-6036` as a mapping example that remains a failure after the global swap
+
+```text
+5 passed
+```
+
+## Files
+
+```text
+data/sample_cmms_export.csv   # 141-row sample, 2 preamble lines + header
+src/cli.py                    # CLI + summary/output writers
+src/fleet_intel.py            # reader/build/checks/analyze/render
+src/scorecard.py              # read_any(): encoding, separator, header offset
+tests/test_audit.py           # 5 regression tests
+benchmark/scale.py            # synthetic scale test + peak RSS
+benchmark/results.json        # last benchmark output
+docs/CMMS_Import_Audit_Case_Study.pdf  # one-page case study
+```
