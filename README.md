@@ -122,3 +122,6 @@ benchmark/scale.py            # synthetic scale test + peak RSS
 benchmark/results.json        # last benchmark output
 docs/CMMS_Import_Audit_Case_Study.pdf  # one-page case study
 ```
+
+## License
+MIT — see [LICENSE](LICENSE).
