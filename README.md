@@ -41,19 +41,34 @@ A useful **success** example is `B-6059 · HPT-03`:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -e ".[test]"
 
-python3 src/cli.py data/sample_cmms_export.csv --out out --name sample --lang en
-python3 -m pytest -q
+cmms-audit data/sample_cmms_export.csv --out out --name sample --lang en
+pytest -q
 python3 benchmark/scale.py
 ```
+
+The legacy entry point still works: `python3 src/cli.py ...`.
 
 Outputs in `out/`:
 
 - `summary.json` — machine-readable audit result
 - `report.md` — human-readable brief
+- `report.html` — self-contained client-ready report
 - `issues.csv` — one row per detected issue
 - `repaired_rows.csv` — normalized rows after the mapping decision
+
+### Use it on another export
+
+The built-in aliases cover the sample’s Chinese and English headers. For a different CMMS/EAM export, copy `schema.example.json`, add the exact source headers, and pass it with `--schema`:
+
+```bash
+cp schema.example.json schema.my_export.json
+# edit canonical field -> [source header, ...]
+cmms-audit path/to/export.csv --schema schema.my_export.json --out out/acme
+```
+
+Required canonical fields are `eng`, `pn`, and `off`; `on`, `tsn_*`, `csn_*`, and `note` are used when present. Unknown mappings fail before any report is written.
 
 ## Architecture
 
@@ -65,7 +80,7 @@ CSV / XLSX
           └─ build(swap=True)   dates and TSN/CSN pairs swapped as whole columns
               └─ decide: accept swap only if date/TSN inversion rates are high
                   └─ analyze()  trust score, usable rows, issue list, windows
-                      └─ summary.json / report.md / issues.csv
+                      └─ summary.json / report.md / report.html / issues.csv
 ```
 
 Checks include: required keys, date order, TSN direction, CSN direction, missing performance fields, hours/cycle ratio, duplicate rows, overlapping intervals, and abnormally short time on wing.
@@ -107,7 +122,7 @@ The 141k-row run is a throughput test, not a quality claim: the synthetic file i
 - `B-6036` as a mapping example that remains a failure after the global swap
 
 ```text
-5 passed
+7 passed
 ```
 
 ## Files
@@ -117,7 +132,7 @@ data/sample_cmms_export.csv   # 141-row sample, 2 preamble lines + header
 src/cli.py                    # CLI + summary/output writers
 src/fleet_intel.py            # reader/build/checks/analyze/render
 src/scorecard.py              # read_any(): encoding, separator, header offset
-tests/test_audit.py           # 5 regression tests
+tests/test_audit.py           # 7 regression tests
 benchmark/scale.py            # synthetic scale test + peak RSS
 benchmark/results.json        # last benchmark output
 docs/CMMS_Import_Audit_Case_Study.pdf  # one-page case study

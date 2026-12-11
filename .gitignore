@@ -5,3 +5,7 @@ out/*
 !out/.gitkeep
 benchmark/tmp/
 *.pyc
+
+*.egg-info/
+build/
+dist/

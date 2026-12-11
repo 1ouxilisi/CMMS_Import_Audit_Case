@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cmms-import-audit"
+version = "0.2.0"
+description = "Detect column-pair swaps and data-quality failures in CMMS / maintenance exports."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [{name = "Hongxin Zhang"}]
+dependencies = [
+  "pandas>=2.0",
+  "openpyxl>=3.1",
+  "psutil>=5.9",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0"]
+
+[project.scripts]
+cmms-audit = "cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["cli", "fleet_intel", "scorecard", "report_html"]

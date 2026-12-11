@@ -20,6 +20,7 @@ import os
 import re
 import unicodedata
 from datetime import date, timedelta
+from pathlib import Path
 
 import pandas as pd
 
@@ -44,14 +45,30 @@ def norm(s):
     return s.replace(" ", "").replace("_", "")
 
 
-def map_columns(df):
+def load_aliases(path):
+    """Load a JSON mapping of canonical field -> custom header aliases."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("schema must be a JSON object: {canonical: [aliases...]}")
+    aliases = {}
+    for canon, values in data.items():
+        if not isinstance(values, (str, list, tuple)):
+            raise ValueError(f"aliases for {canon!r} must be a string or list")
+        aliases[str(canon)] = [str(v) for v in ([values] if isinstance(values, str) else values)]
+    return aliases
+
+
+def map_columns(df, aliases=None):
+    rules = {canon: list(values) for canon, values in ALIASES.items()}
+    for canon, values in (aliases or {}).items():
+        rules[canon] = list(dict.fromkeys(list(values) + rules.get(canon, [])))
     mapping = {}
     normalized = {col: norm(col) for col in df.columns}
-    for canon, aliases in ALIASES.items():
+    for canon, names in rules.items():
         for col, key in normalized.items():
             if col in mapping.values():
                 continue
-            if key in [norm(a) for a in aliases]:
+            if key in [norm(a) for a in names]:
                 mapping[canon] = col
                 break
         if canon in mapping:
@@ -59,7 +76,7 @@ def map_columns(df):
         for col, key in normalized.items():
             if col in mapping.values():
                 continue
-            if any(len(norm(a)) >= 3 and norm(a) in key for a in aliases):
+            if any(len(norm(a)) >= 3 and norm(a) in key for a in names):
                 mapping[canon] = col
                 break
     return mapping

@@ -1,10 +1,13 @@
 import sys
 from pathlib import Path
 
+import pandas as pd
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import fleet_intel as fi  # noqa: E402
+import report_html  # noqa: E402
 from src.cli import build_summary  # noqa: E402
 from scorecard import read_any  # noqa: E402
 
@@ -68,3 +71,35 @@ def test_b6036_is_a_mapping_example_not_a_usable_row():
     assert b["level"] == "fail"
     assert (b["off"].isoformat(), b["on"].isoformat()) == ("2025-05-10", "2025-05-23")
     assert any(t == "日期倒置" for t, _, _ in b["issues"])
+
+
+def test_custom_schema_maps_external_headers():
+    df = pd.DataFrame([{
+        "Engine Serial": "B-6059",
+        "Part Number": "HPT-03",
+        "Removal Date": "2025-03-10",
+        "Install Date": "2025-03-25",
+        "TSN at Removal": 407.9,
+        "CSN at Removal": 300,
+        "TSN at Install": 498.4,
+        "CSN at Install": 350,
+        "Comment": "",
+    }])
+    aliases = fi.load_aliases(ROOT / "schema.example.json")
+    mapping = fi.map_columns(df, aliases=aliases)
+    assert mapping["eng"] == "Engine Serial"
+    assert mapping["pn"] == "Part Number"
+    assert mapping["off"] == "Removal Date"
+    assert mapping["on"] == "Install Date"
+    assert mapping["tsn_off"] == "TSN at Removal"
+    assert mapping["csn_on"] == "CSN at Install"
+
+
+def test_html_report_is_standalone():
+    summary, _, _ = build_summary(DATA, name="sample")
+    html = report_html.render(summary, title="sample")
+    assert html.startswith("<!doctype html>")
+    assert "trust score / 100" in html
+    assert "Issue list" in html
+    assert "<style>" in html
+    assert "SAMPLE / anonymized / not a client case" in html

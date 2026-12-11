@@ -1,0 +1,11 @@
+{
+  "eng": ["Engine Serial", "Engine Number"],
+  "pn": ["Part Number", "Component"],
+  "off": ["Removal Date", "Removed On"],
+  "on": ["Install Date", "Installed On"],
+  "tsn_off": ["TSN at Removal", "TSN Removed"],
+  "csn_off": ["CSN at Removal", "CSN Removed"],
+  "tsn_on": ["TSN at Install", "TSN Installed"],
+  "csn_on": ["CSN at Install", "CSN Installed"],
+  "note": ["Comment", "Remarks"]
+}

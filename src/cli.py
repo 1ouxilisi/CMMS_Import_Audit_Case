@@ -18,11 +18,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import fleet_intel as fi  # noqa: E402
+import report_html  # noqa: E402
 
 
-def build_summary(path, name=None):
+def build_summary(path, name=None, schema=None):
     df, kind, header_idx = fi.read_any(str(path))
-    mapping = fi.map_columns(df)
+    aliases = fi.load_aliases(schema) if schema else None
+    mapping = fi.map_columns(df, aliases=aliases)
     missing = [k for k in ("eng", "pn", "off") if k not in mapping]
     if missing:
         raise SystemExit(f"missing required columns: {missing}; mapped: {mapping}")
@@ -93,6 +95,9 @@ def write_outputs(summary, fv, rows, out_dir, lang="en", name="sample"):
     with open(os.path.join(out_dir, "report.md"), "w", encoding="utf-8") as f:
         f.write(report + "\n")
 
+    with open(os.path.join(out_dir, "report.html"), "w", encoding="utf-8") as f:
+        f.write(report_html.render(summary, title=name))
+
     with open(os.path.join(out_dir, "issues.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(["eng", "pn", "off", "on", "level", "issue_type", "issue_level", "detail"])
@@ -124,10 +129,11 @@ def main():
     ap.add_argument("--out", default="out")
     ap.add_argument("--name", default=None)
     ap.add_argument("--lang", choices=["en", "zh"], default="en")
+    ap.add_argument("--schema", default=None, help="JSON mapping canonical field -> custom header aliases")
     args = ap.parse_args()
 
     name = args.name or Path(args.file).stem
-    summary, fv, rows = build_summary(args.file, name=name)
+    summary, fv, rows = build_summary(args.file, name=name, schema=args.schema)
     write_outputs(summary, fv, rows, args.out, lang=args.lang, name=name)
     print(json.dumps({k: summary[k] for k in (
         "rows", "unique_events", "swap_detected", "trust_score", "usable",
