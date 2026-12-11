@@ -68,7 +68,11 @@ cp schema.example.json schema.my_export.json
 cmms-audit path/to/export.csv --schema schema.my_export.json --out out/acme
 ```
 
+A two-row external-header example is committed at `examples/custom_export.csv`; it runs with `schema.example.json`.
+
 Required canonical fields are `eng`, `pn`, and `off`; `on`, `tsn_*`, `csn_*`, and `note` are used when present. Unknown mappings fail before any report is written.
+
+A generated sample of the self-contained HTML report is at `docs/sample_report.html`.
 
 ## Architecture
 
