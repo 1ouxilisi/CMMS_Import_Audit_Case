@@ -8,6 +8,7 @@ A small, runnable data-quality audit for a CMMS / maintenance export. It detects
 
 **Project page:** https://1ouxilisi.github.io/CMMS_Import_Audit_Case/  
 **Live sample report:** https://1ouxilisi.github.io/CMMS_Import_Audit_Case/sample_report.html
+**Application kit:** [docs/application-kit.md](docs/application-kit.md) — copy blocks and interview answers.
 
 <img src="docs/preview.png" alt="One-page CMMS import audit case study" width="720">
 
