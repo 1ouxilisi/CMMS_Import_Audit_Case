@@ -6,6 +6,9 @@ A small, runnable data-quality audit for a CMMS / maintenance export. It detects
 
 **Sample data, anonymized. Not a client case.** The sample is a 141-row maintenance export from the wider MRO project; the numbers below are reproducible from `data/sample_cmms_export.csv`.
 
+**Project page:** https://1ouxilisi.github.io/CMMS_Import_Audit_Case/  
+**Live sample report:** https://1ouxilisi.github.io/CMMS_Import_Audit_Case/sample_report.html
+
 <img src="docs/preview.png" alt="One-page CMMS import audit case study" width="720">
 
 ## Result on the sample
