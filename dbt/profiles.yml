@@ -1,0 +1,8 @@
+cmms_audit:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DBT_DUCKDB_PATH', 'data/cmms.duckdb') }}"
+      schema: main
+      threads: 4

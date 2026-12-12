@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: fct_engine_intervals
+    description: "Event-level quality flags plus a strict interval-math-ready flag. event_key is null when a source date is missing."
+    columns:
+      - name: event_key
+        description: "Null on rows with a missing date; those rows are flagged, not dropped."
+
+  - name: dim_engines
+    description: "One row per engine with event counts and audit-level breakdown."
+    columns:
+      - name: engine_id
+        tests:
+          - not_null
+          - unique
+
+  - name: mart_audit_summary
+    description: "Audit-level distribution for the 141-row sample."
+    columns:
+      - name: audit_level
+        tests:
+          - not_null
+          - unique
+
+  - name: mart_quality_issues
+    description: "Counts for the three interval-level checks the warehouse must preserve. The Python audit owns the full issue taxonomy."
+    columns:
+      - name: issue
+        tests:
+          - not_null
+          - unique

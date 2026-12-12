@@ -1,0 +1,37 @@
+name: cmms_audit
+version: "0.1.0"
+config-version: 2
+
+profile: cmms_audit
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  cmms_audit:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+
+seeds:
+  cmms_audit:
+    cmms_repaired:
+      +column_types:
+        engine_id: varchar
+        part_id: varchar
+        off_date: date
+        on_date: date
+        tsn_off: double
+        tsn_on: double
+        csn_off: double
+        csn_on: double
+        days_on_wing: integer
+        audit_level: varchar

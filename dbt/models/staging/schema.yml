@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_cmms_events
+    description: "Cleaned CMMS events from the Python audit output. One row per exported maintenance event."
+    columns:
+      - name: event_key
+        description: "Engine + part + off date + on date. Null when either date is missing; those rows cannot enter interval math."
+      - name: engine_id
+        tests:
+          - not_null
+      - name: part_id
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["HPT-01", "HPT-02", "HPT-03", "HPT-04", "HPT-05", "HPT-06", "HPT-07"]
+      - name: off_date
+        description: "Null on 3 source rows; these are audit-level failures, not silently dropped."
+      - name: on_date
+        description: "Null on 6 source rows; these are audit-level failures, not silently dropped."
+      - name: audit_level
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["pass", "warn", "fail"]
+      - name: calculated_days_on_wing
+        description: "Null when off_date or on_date is missing. Kept visible for downstream exclusion."
