@@ -131,11 +131,11 @@ pip install -r dbt/requirements.txt
 python3 scripts/run_pipeline.py --repeat 2
 ```
 
-The CI `pipeline` job runs the same command. This is an integration gate, not an orchestrator: it proves the Python output can drive the dbt layer, that both gates agree, and that a second incremental build does not duplicate or drop rows. `fct_engine_intervals` is a real incremental model (`event_uid` unique key, 7-day `off_date` lookback). A separate four-op Dagster job wraps the same steps; snapshots and a production scheduler are still future work.
+The CI `pipeline` job runs the same command. This is an integration gate, not an orchestrator: it proves the Python output can drive the dbt layer, that both gates agree, and that a second incremental build does not duplicate or drop rows. `fct_engine_intervals` is a real incremental model (`event_uid` unique key, 7-day `off_date` lookback). A separate four-op Dagster job wraps the same steps, adds a two-retry policy on the dbt build, and defines a daily 02:00 Asia/Shanghai schedule; deploying that schedule (Dagster instance + daemon) and snapshots are still future work.
 
 ## Dagster orchestration
 
-`orchestration/dagster_job.py` defines four ops — audit, seed, dbt build, parity — and runs `dbt build` twice inside the build op. It is a local orchestration contract, not a Dagster deployment.
+`orchestration/dagster_job.py` defines four ops — audit, seed, dbt build, parity — and runs `dbt build` twice inside the build op. The build op has `RetryPolicy(max_retries=2)`, and `daily_schedule` defines a 02:00 Asia/Shanghai run. The schedule is a definition, not a deployed schedule; it needs a Dagster instance and daemon. `orchestration/verify.py` checks the cron, timezone, and an actual two-attempt retry probe.
 
 ```bash
 pip install -r orchestration/requirements.txt
@@ -174,7 +174,7 @@ The 141k-row run is a throughput test, not a quality claim: the synthetic file i
 
 ## What this is / is not
 
-- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, and a clear mapping-repair decision; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; a 24-test incremental dbt warehouse layer that reproduces the 106 math-ready rows and survives a repeat build without duplication; and a four-op Dagster job with the same parity gate.
+- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, and a clear mapping-repair decision; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; a 24-test incremental dbt warehouse layer that reproduces the 106 math-ready rows and survives a repeat build without duplication; and a four-op Dagster job with the same parity gate, a two-retry build, and a daily schedule definition.
 - **Is not:** an LLM, a RAG system, a production SaaS, or evidence of a real customer engagement.
 - **Not claimed:** that every CMMS export has this exact defect, that 141k rows is the customer scale, or that the MCP server is a hosted product. The benchmark only shows the current implementation can process that size on one CPU.
 
@@ -183,7 +183,7 @@ The 141k-row run is a throughput test, not a quality claim: the synthetic file i
 1. Vectorize `build()` and benchmark 1M rows; add chunked XLSX ingestion.
 2. Add a confidence interval around the repair decision (bootstrap over rows) instead of a single trust delta.
 3. Add an optional LLM layer that turns the issue list into a cited natural-language summary, with a small eval set and a rule-based baseline. The deterministic checks stay authoritative.
-4. Add a Dagster schedule/retry policy and a Snowflake profile skeleton; the current job is a local orchestration contract, not a production scheduler.
+4. Deploy the Dagster schedule with an instance/daemon and run storage; add a Snowflake profile skeleton. The schedule definition exists, but nothing ticks it in production.
 5. Test on one real, anonymized export with a written data-processing agreement.
 
 ## Tests
@@ -210,7 +210,7 @@ src/scorecard.py              # read_any(): encoding, separator, header offset
 tests/test_audit.py           # 7 regression tests
 benchmark/scale.py            # synthetic scale test + peak RSS
 scripts/run_pipeline.py       # audit -> dbt seed/build -> parity + repeat-build gate
-orchestration/                # four-op Dagster job over the same steps
+orchestration/                # four-op Dagster job + retry + daily schedule definition
 benchmark/results.json        # last benchmark output
 mcp-server/                   # TypeScript MCP server + smoke test
 skills/cmms-import-audit/     # portable agent skill + install notes

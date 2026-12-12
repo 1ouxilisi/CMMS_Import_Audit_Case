@@ -1,8 +1,10 @@
 """Dagster job for the CMMS audit -> dbt -> parity pipeline.
 
 The job is deliberately small: four ops, one dependency chain, and the same
-parity gate the CLI uses. It is a local orchestration contract, not a
-production scheduler. Run it with:
+parity gate the CLI uses. The dbt build op retries transient failures up to
+twice, and `daily_schedule` defines a 02:00 Asia/Shanghai run. The schedule is
+a definition, not a deployed schedule: it needs a Dagster instance and daemon.
+Run the job in-process with:
 
     python -m orchestration.run_job
 """
@@ -14,7 +16,7 @@ import shutil
 import sys
 from typing import Any, Dict
 
-from dagster import job, op
+from dagster import RetryPolicy, ScheduleDefinition, job, op
 
 from scripts import run_pipeline as pipeline
 
@@ -79,7 +81,7 @@ def seed_op(summary: Dict[str, Any]) -> Dict[str, Any]:
     return summary
 
 
-@op
+@op(retry_policy=RetryPolicy(max_retries=2, delay=1))
 def dbt_build_op(summary: Dict[str, Any]) -> Dict[str, Any]:
     dbt = _dbt_bin()
     env = _dbt_env()
@@ -124,3 +126,14 @@ def parity_op(payload: Dict[str, Any]) -> Dict[str, Any]:
 @job
 def cmms_pipeline_job() -> None:
     parity_op(dbt_build_op(seed_op(audit_op())))
+
+
+# Daily at 02:00 Asia/Shanghai. This is a definition, not a deployed schedule:
+# a Dagster instance + daemon are required to actually tick it.
+daily_schedule = ScheduleDefinition(
+    job=cmms_pipeline_job,
+    cron_schedule="0 2 * * *",
+    execution_timezone="Asia/Shanghai",
+    name="daily_cmms_pipeline",
+    description="Run the CMMS audit -> dbt -> parity pipeline every day at 02:00 CST.",
+)
