@@ -67,17 +67,19 @@ The full terms are in [white-label-license.md](white-label-license.md).
 - No data incident; no client identifiable in the report.
 - Partner says "I can put this in front of a client next week."
 
-## Where to find the first 10 partners
+## Target mix (14 named targets)
 
-Do not mass-email. Pick 10 and personalize each note.
+Do not mass-email. Work the list in [partner-targets.csv](partner-targets.csv); it has 14 targets across three regions, with time zone and entry angle.
 
-- **CMMS/EAM partner ecosystems:** Fiix (Rockwell), Limble, UpKeep, eMaint (Fluke), AssetWatch, Augury.
-- **Reliability consultancies:** SMRP CMRP holders, Reliabilityweb/Uptime Elements contributors, independent reliability engineers.
-- **Maintenance contractors:** shutdown/turnaround contractors, MRO service providers, pump/compressor/turbine service shops.
-- **Industrial data consultancies:** small teams doing CMMS migration, master-data cleanup, Power BI/ETL for plants.
-- **System integrators:** firms implementing CMMS/EAM and ERP interfaces for mid-size manufacturers.
+| Region | Targets | Why this slice |
+|---|---|---|
+| US / Canada | 5 | CMMS/EAM vendors with partner ecosystems; async-first, lower meeting overlap. |
+| Europe | 5 | CMMS/EAM vendors and Maximo/asset-management consultancies; 6–8 hour overlap. |
+| APAC / Middle East | 4 | Maximo partners, CMMS vendors and regional offices; same-day or 1–4 hour overlap. |
 
-Search on LinkedIn for: `CMMS implementation partner`, `maintenance data migration`, `reliability consultant`, `asset management consultant`, `CMMS master data`.
+Start with the A-priority rows. For Europe and APAC, use the regional office, not the global HQ. For US/Canada, use email and a short Loom; do not wait for a live call.
+
+If you need more targets, search on LinkedIn for: `CMMS implementation partner`, `maintenance data migration`, `reliability consultant`, `asset management consultant`, `CMMS master data`.
 
 ## Outreach email (120 words)
 

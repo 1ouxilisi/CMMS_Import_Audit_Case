@@ -1,2 +1,2 @@
-company,contact_name,role,linkedin,email,date_sent,channel,status,next_follow_up,notes
-,,,,,,,not_contacted,, 
+company,region,timezone,contact_name,role,linkedin,email,date_sent,channel,status,next_follow_up,notes
+,,,,,,,,,,,

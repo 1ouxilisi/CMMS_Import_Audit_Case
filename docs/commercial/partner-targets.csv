@@ -1,15 +1,15 @@
-company,category,website,why_fit,priority,status
-Fiix (Rockwell Automation),CMMS vendor / partner ecosystem,https://www.fiixsoftware.com,"Implementation partners often clean customer exports before go-live",A,not_contacted
-Limble,CMMS vendor,https://www.limblecmms.com,"Mid-market CMMS implementations need import validation",A,not_contacted
-UpKeep,CMMS vendor,https://www.upkeep.com,"Maintenance teams import asset and work-order history",A,not_contacted
-eMaint (Fluke),CMMS vendor,https://www.emaint.com,"CMMS migrations and data cleanup are recurring partner work",A,not_contacted
-AssetWatch,Condition monitoring,https://www.assetwatch.com,"Industrial customers care about asset data quality",B,not_contacted
-Augury,Machine health,https://www.augury.com,"Reliability data quality complements machine-health monitoring",B,not_contacted
-Reliabilityweb / Uptime Elements,Reliability community,https://reliabilityweb.com,"Independent reliability consultants and trainers",B,not_contacted
-SMRP,Reliability professionals,https://www.smrp.org,"CMRP consultants serve plants with CMMS data problems",B,not_contacted
-Life Cycle Engineering (LCE),Reliability consulting,https://www.lce.com,"Reliability and maintenance consulting projects",A,not_contacted
-Allied Reliability,Reliability services,https://www.alliedreliability.com,"Maintenance and reliability field services",B,not_contacted
-BPD Zenith,IBM Maximo partner,https://www.bpdzenith.com,"Maximo implementations and data migration",A,not_contacted
-Interloc Solutions,IBM Maximo partner,https://www.interloc.com,"Maximo mobility and implementation services",B,not_contacted
-Prometheus Group,Asset maintenance software,https://www.prometheusgroup.com,"Planning/scheduling and maintenance data projects",B,not_contacted
-Maintenance Connection (Accruent),CMMS,https://www.maintenanceconnection.com,"CMMS implementations and legacy data imports",B,not_contacted
+company,region,country,hq,timezone,overlap_with_cn,website,category,why_fit,priority,status
+Fiix (Rockwell Automation),US/Canada,Canada,"Toronto, ON",America/Toronto (UTC-5/-4),13h behind (Nov-Mar),https://www.fiixsoftware.com,CMMS vendor / partner ecosystem,"Rockwell channel; implementation partners clean customer exports before go-live",A,not_contacted
+Limble,US/Canada,USA,"Lehi, UT",America/Denver (UTC-7/-6),15h behind (Nov-Mar),https://www.limblecmms.com,CMMS vendor,"Mid-market CMMS implementations need import validation; growing partner network",A,not_contacted
+eMaint (Fluke),US/Canada,USA,"Bonita Springs, FL",America/New_York (UTC-5/-4),13h behind (Nov-Mar),https://www.emaint.com,CMMS vendor,"CMMS migrations and data cleanup are recurring partner work; Fluke industrial channel",A,not_contacted
+AssetWatch,US/Canada,USA,"Columbus, OH",America/New_York (UTC-5/-4),13h behind (Nov-Mar),https://www.assetwatch.com,Condition monitoring,"Condition data needs a clean asset hierarchy; industrial customers care about data quality",B,not_contacted
+Accruent (Maintenance Connection),US/Canada,USA,"Austin, TX",America/Chicago (UTC-6/-5),14h behind (Nov-Mar),https://www.accruent.com,CMMS/EAM vendor,"CMMS implementations and legacy data imports across facilities and asset-heavy clients",B,not_contacted
+Mainsim,Europe,Italy,Genoa,Europe/Rome (UTC+1/+2),7h behind (Nov-Mar),https://www.mainsim.com,CMMS vendor / partner program,"600+ companies; active consulting and integrator partner program; Italy/France base",A,not_contacted
+CARL Source (CARL Berger-Levrault),Europe,France,"Montigny-le-Bretonneux, France",Europe/Paris (UTC+1/+2),7h behind (Nov-Mar),https://www.carl-software.com,CMMS/EAM vendor,"40+ years in CMMS/EAM; multilingual international installs; migration and data-quality work",A,not_contacted
+AMCL,Europe,UK,London,Europe/London (UTC+0/+1),8h behind (Nov-Mar),https://www.amcl.com,Asset management consultancy,"ISO 55000 advisory and reliability work; clients need asset data before AMP decisions",A,not_contacted
+OnSpark,Europe,UK/France,"Derby, UK",Europe/London (UTC+0/+1),8h behind (Nov-Mar),https://onspark.co,IBM Maximo / HxGN EAM consultancy,"40-person Maximo/EAM consultancy; migration, data/BI and managed services; responsive size",A,not_contacted
+HxGN EAM (Hexagon),Europe,Sweden,Stockholm,Europe/Stockholm (UTC+1/+2),7h behind (Nov-Mar),https://hexagon.com/products/enterprise-asset-management,EAM vendor,"Large EAM install base; partner ecosystem handles migrations and legacy data cleanup",B,not_contacted
+Naviam — Asia Pacific,APAC/Middle East,Australia,"Melbourne, VIC",Australia/Melbourne (UTC+10/+11),2-3h ahead,https://www.naviam.io,IBM Maximo partner,"World's largest Maximo partner; APAC offices in Melbourne, Singapore, Hong Kong and NZ",A,not_contacted
+Siveco China (喜科),APAC/Middle East,China,Shanghai,Asia/Shanghai (UTC+8),same time,https://www.sivecochina.com,CMMS/EAM vendor + maintenance consulting,"China-based CMMS/EAM and maintenance consulting; offices in Hong Kong, Singapore and Thailand",A,not_contacted
+Prometheus Group — MENAT,APAC/Middle East,UAE,Dubai,Asia/Dubai (UTC+4),4h behind,https://www.prometheusgroup.com,Asset maintenance software,"Planning/scheduling and maintenance data projects; Dubai, Doha, Riyadh and Egypt coverage",B,not_contacted
+Yokogawa (eServ / OpreX Asset Management),APAC/Middle East,Japan,Tokyo,Asia/Tokyo (UTC+9),1h ahead,https://www.yokogawa.com/solutions/products-and-services/information/asset-management/,CMMS/EAM vendor + industrial automation,"eServ CMMS and OpreX asset management; large APAC install base; migration and audit angle",B,not_contacted
