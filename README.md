@@ -165,22 +165,23 @@ Measured on this VM, single process, Python 3.12 + pandas, wall time includes in
 
 | Rows | Wall time | Peak RSS | Swap detected | Repaired trust | Usable |
 |---:|---:|---:|---|---:|---:|
-| 141 (sample) | 1.61 s | 70.0 MB | yes | 69.5 | 106 |
-| 1,410 | 1.89 s | 74.0 MB | yes | 94.5 | 1,410 |
-| 14,100 | 2.87 s | 109.0 MB | yes | 93.8 | 14,100 |
-| 141,000 | 17.81 s | 450.9 MB | yes | 93.7 | 141,000 |
+| 141 (sample) | 1.87 s | 57.6 MB | yes | 69.5 | 106 |
+| 1,410 | 1.66 s | 61.8 MB | yes | 94.5 | 1,410 |
+| 14,100 | 2.37 s | 97.4 MB | yes | 93.8 | 14,100 |
+| 141,000 | 10.46 s | 440.6 MB | yes | 93.7 | 141,000 |
+| 1,000,000 | 80.30 s | 2,840.8 MB | yes | 88.3 | 1,000,000 |
 
-The 141k-row run is a throughput test, not a quality claim: the synthetic file is intentionally clean apart from the global swap. `build()` still uses `iterrows`; vectorizing it is the obvious next optimization if this needs to run on multi-million-row exports.
+The 1M-row run is a throughput test, not a quality claim: the synthetic file is intentionally clean apart from the global swap, and the generator caps distinct engines at 50,000. `build()` now consumes `df.to_dict("records")` instead of `iterrows`, which cut the 141k run from 17.8 s to 10.5 s; the remaining cost is per-row Python date/number parsing, not pandas iteration.
 
 ## What this is / is not
 
 - **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, and a clear mapping-repair decision; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; a 24-test incremental dbt warehouse layer that reproduces the 106 math-ready rows and survives a repeat build without duplication; and a four-op Dagster job with the same parity gate, a two-retry build, and a daily schedule definition.
 - **Is not:** an LLM, a RAG system, a production SaaS, or evidence of a real customer engagement.
-- **Not claimed:** that every CMMS export has this exact defect, that 141k rows is the customer scale, or that the MCP server is a hosted product. The benchmark only shows the current implementation can process that size on one CPU.
+- **Not claimed:** that every CMMS export has this exact defect, that 1M rows is the customer scale, or that the MCP server is a hosted product. The benchmark only shows the current implementation can process that size on one CPU.
 
 ## What I would do next
 
-1. Vectorize `build()` and benchmark 1M rows; add chunked XLSX ingestion.
+1. Vectorize the remaining per-row date/number parsing and benchmark 5M rows; add chunked XLSX ingestion.
 2. Add a confidence interval around the repair decision (bootstrap over rows) instead of a single trust delta.
 3. Add an optional LLM layer that turns the issue list into a cited natural-language summary, with a small eval set and a rule-based baseline. The deterministic checks stay authoritative.
 4. Deploy the Dagster schedule with an instance/daemon and run storage; add a Snowflake profile skeleton. The schedule definition exists, but nothing ticks it in production.

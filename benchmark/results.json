@@ -1,8 +1,8 @@
 [
   {
     "rows": 141,
-    "seconds": 1.61,
-    "peak_rss_mb": 70.0,
+    "seconds": 1.87,
+    "peak_rss_mb": 57.6,
     "swap_detected": true,
     "raw_trust": 4.3,
     "repaired_trust": 69.5,
@@ -11,8 +11,8 @@
   },
   {
     "rows": 1410,
-    "seconds": 1.89,
-    "peak_rss_mb": 74.0,
+    "seconds": 1.66,
+    "peak_rss_mb": 61.8,
     "swap_detected": true,
     "raw_trust": 0.0,
     "repaired_trust": 94.5,
@@ -21,8 +21,8 @@
   },
   {
     "rows": 14100,
-    "seconds": 2.87,
-    "peak_rss_mb": 109.0,
+    "seconds": 2.37,
+    "peak_rss_mb": 97.4,
     "swap_detected": true,
     "raw_trust": 0.0,
     "repaired_trust": 93.8,
@@ -31,12 +31,22 @@
   },
   {
     "rows": 141000,
-    "seconds": 17.81,
-    "peak_rss_mb": 450.9,
+    "seconds": 10.46,
+    "peak_rss_mb": 440.6,
     "swap_detected": true,
     "raw_trust": 0.0,
     "repaired_trust": 93.7,
     "usable": 141000,
+    "source": "synthetic"
+  },
+  {
+    "rows": 1000000,
+    "seconds": 80.3,
+    "peak_rss_mb": 2840.8,
+    "swap_detected": true,
+    "raw_trust": 0.0,
+    "repaired_trust": 88.3,
+    "usable": 1000000,
     "source": "synthetic"
   }
 ]

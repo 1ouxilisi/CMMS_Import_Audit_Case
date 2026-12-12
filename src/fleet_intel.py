@@ -138,7 +138,7 @@ def build(df, mapping, swap=False):
     m_tsn_off, m_tsn_on = ("tsn_on", "tsn_off") if swap else ("tsn_off", "tsn_on")
     m_csn_off, m_csn_on = ("csn_on", "csn_off") if swap else ("csn_off", "csn_on")
     rows = []
-    for _, r in df.iterrows():
+    for r in df.to_dict("records"):
         rec = {
             "eng": clean_eng(r[mapping["eng"]]) if "eng" in mapping else "",
             "pn": clean_text(r[mapping["pn"]]).upper() if "pn" in mapping else "",

@@ -54,7 +54,7 @@
   <div class="metrics">
     <div class="m"><div class="n">5 → 106</div><div class="l">usable rows after one mapping fix</div></div>
     <div class="m"><div class="n">4.3 → 69.5</div><div class="l">trust score / 100</div></div>
-    <div class="m"><div class="n">141k</div><div class="l">rows in 17.8 s / 451 MB</div></div>
+    <div class="m"><div class="n">1M</div><div class="l">rows in 80.3 s / 2.84 GB</div></div>
     <div class="m"><div class="n">7 / 7</div><div class="l">repo tests passing</div></div>
   </div>
 
@@ -78,7 +78,7 @@
         <li>End-to-end audit → seed → dbt build pipeline with a 141-row / 106-usable parity gate and a repeat-build idempotency check.</li>
         <li>Four-op Dagster job with a two-retry build, a daily 02:00 schedule definition, and the parity gate as the final op.</li>
         <li>24-test incremental dbt-duckdb warehouse layer reproduces the 106 math-ready rows with a visible lineage graph.</li>
-        <li>7 regression tests, CI on every push, 141k-row benchmark.</li>
+        <li>7 regression tests, CI on every push, 1M-row benchmark.</li>
       </ul>
     </div>
   </div>

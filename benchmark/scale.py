@@ -33,7 +33,7 @@ HEADER = [
 
 def generate(path, n, seed=7):
     rng = random.Random(seed + n)
-    engines = max(60, n // 2)
+    engines = max(60, min(n // 2, 50_000))
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(["synthetic CMMS export"])
