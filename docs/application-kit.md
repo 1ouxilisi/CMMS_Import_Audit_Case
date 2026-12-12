@@ -69,3 +69,4 @@ It is a sample, not a client case. It does not write to the source system, does 
 - Verification addendum: https://1ouxilisi.github.io/CMMS_Import_Audit_Case/CMMS_Verification_Addendum.pdf
 - Reviewer guide: https://github.com/1ouxilisi/CMMS_Import_Audit_Case/blob/main/docs/reviewer-guide.md
 - Intake note: https://github.com/1ouxilisi/CMMS_Import_Audit_Case/blob/main/docs/intake.md
+- Commercial pack (SOW, white-label license, design partners): https://github.com/1ouxilisi/CMMS_Import_Audit_Case/tree/main/docs/commercial
