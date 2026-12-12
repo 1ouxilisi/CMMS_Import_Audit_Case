@@ -45,6 +45,7 @@ It is a sample, not a client case. It does not write to the source system, does 
 ## If the role is data engineering / analytics engineering
 
 - Added a dbt-duckdb warehouse layer (`dbt/`) with staging, intermediate, and mart models; 24 SQL tests; and a visible lineage graph.
+- Added `scripts/run_pipeline.py`: Python audit → seed conversion → `dbt seed` → `dbt build` → parity gate. It fails if the two layers disagree on 141 rows, 106 usable rows, the swap decision, or B-6059 / B-6036.
 - The warehouse gate reproduces the Python audit's `106` math-ready rows by excluding negative intervals, TSN/CSN inversions, missing critical fields, and exact-key duplicates.
 - Tests assert row count `141`, engines `60`, parts `7`, audit levels `77/35/29`, flags `5/8/5`, `B-6059` (15 days, pass), `B-6036` (-13 days, fail), and exactly `106` math-ready rows.
 - Limits: dbt-duckdb, not Snowflake production; no Airflow/Dagster orchestration, incremental models, or snapshots yet. The model SQL is portable; warehouse-specific performance and permissions are not tested.

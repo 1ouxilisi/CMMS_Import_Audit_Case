@@ -121,6 +121,18 @@ Result: `PASS=31` (24 data tests + 6 models + 1 seed), `WARN=0 ERROR=0`; 141 row
 
 ![dbt lineage](dbt/docs/lineage.png)
 
+## End-to-end pipeline
+
+`scripts/run_pipeline.py` runs the full handoff: Python audit → seed conversion → `dbt seed` → `dbt build` → parity gate. It fails if the audit and the warehouse disagree on row count, usable rows, the swap decision, or the B-6059 / B-6036 evidence rows, and writes `out/pipeline/pipeline_result.json`.
+
+```bash
+pip install -e ".[test]"
+pip install -r dbt/requirements.txt
+python3 scripts/run_pipeline.py
+```
+
+The CI `pipeline` job runs the same command. This is an integration smoke, not an orchestrator: it proves the Python output can drive the dbt layer and that both gates agree. Airflow/Dagster and incremental models are still future work.
+
 ## Architecture
 
 ```text
@@ -160,7 +172,8 @@ The 141k-row run is a throughput test, not a quality claim: the synthetic file i
 1. Vectorize `build()` and benchmark 1M rows; add chunked XLSX ingestion.
 2. Add a confidence interval around the repair decision (bootstrap over rows) instead of a single trust delta.
 3. Add an optional LLM layer that turns the issue list into a cited natural-language summary, with a small eval set and a rule-based baseline. The deterministic checks stay authoritative.
-4. Test on one real, anonymized export with a written data-processing agreement.
+4. Wrap `scripts/run_pipeline.py` in Airflow/Dagster and add incremental models; the current script is an integration smoke, not an orchestrator.
+5. Test on one real, anonymized export with a written data-processing agreement.
 
 ## Tests
 
@@ -185,6 +198,7 @@ src/fleet_intel.py            # reader/build/checks/analyze/render
 src/scorecard.py              # read_any(): encoding, separator, header offset
 tests/test_audit.py           # 7 regression tests
 benchmark/scale.py            # synthetic scale test + peak RSS
+scripts/run_pipeline.py       # audit -> dbt seed/build -> parity gate
 benchmark/results.json        # last benchmark output
 mcp-server/                   # TypeScript MCP server + smoke test
 skills/cmms-import-audit/     # portable agent skill + install notes

@@ -43,3 +43,14 @@ jobs:
       - run: python -m pip install -r dbt/requirements.txt
       - run: cd dbt && dbt seed --profiles-dir .
       - run: cd dbt && dbt build --profiles-dir .
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e ".[test]"
+      - run: python -m pip install -r dbt/requirements.txt
+      - run: python scripts/run_pipeline.py
