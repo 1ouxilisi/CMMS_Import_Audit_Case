@@ -1,0 +1,15 @@
+company,category,website,why_fit,priority,status
+Fiix (Rockwell Automation),CMMS vendor / partner ecosystem,https://www.fiixsoftware.com,"Implementation partners often clean customer exports before go-live",A,not_contacted
+Limble,CMMS vendor,https://www.limblecmms.com,"Mid-market CMMS implementations need import validation",A,not_contacted
+UpKeep,CMMS vendor,https://www.upkeep.com,"Maintenance teams import asset and work-order history",A,not_contacted
+eMaint (Fluke),CMMS vendor,https://www.emaint.com,"CMMS migrations and data cleanup are recurring partner work",A,not_contacted
+AssetWatch,Condition monitoring,https://www.assetwatch.com,"Industrial customers care about asset data quality",B,not_contacted
+Augury,Machine health,https://www.augury.com,"Reliability data quality complements machine-health monitoring",B,not_contacted
+Reliabilityweb / Uptime Elements,Reliability community,https://reliabilityweb.com,"Independent reliability consultants and trainers",B,not_contacted
+SMRP,Reliability professionals,https://www.smrp.org,"CMRP consultants serve plants with CMMS data problems",B,not_contacted
+Life Cycle Engineering (LCE),Reliability consulting,https://www.lce.com,"Reliability and maintenance consulting projects",A,not_contacted
+Allied Reliability,Reliability services,https://www.alliedreliability.com,"Maintenance and reliability field services",B,not_contacted
+BPD Zenith,IBM Maximo partner,https://www.bpdzenith.com,"Maximo implementations and data migration",A,not_contacted
+Interloc Solutions,IBM Maximo partner,https://www.interloc.com,"Maximo mobility and implementation services",B,not_contacted
+Prometheus Group,Asset maintenance software,https://www.prometheusgroup.com,"Planning/scheduling and maintenance data projects",B,not_contacted
+Maintenance Connection (Accruent),CMMS,https://www.maintenanceconnection.com,"CMMS implementations and legacy data imports",B,not_contacted

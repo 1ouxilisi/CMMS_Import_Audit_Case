@@ -7,6 +7,8 @@ Three documents for turning the CMMS audit from a portfolio piece into a repeata
 | [sow.md](sow.md) | Short service order for a paid triage or full audit; replace bracketed fields. |
 | [white-label-license.md](white-label-license.md) | License terms for a CMMS implementation partner that wants to deliver the audit under its own brand. |
 | [design-partner-program.md](design-partner-program.md) | 90-day founding-partner offer, qualification questions and outreach email. |
+| [partner-targets.csv](partner-targets.csv) | 14 starting targets: CMMS vendors, Maximo partners, reliability consultancies. |
+| [outreach-tracker.csv](outreach-tracker.csv) | Empty tracker for 10–20 personalized partner conversations. |
 
 These are templates, not legal advice. Have a lawyer review before signing, especially for cross-border payment, tax, data transfer and governing law.
 
