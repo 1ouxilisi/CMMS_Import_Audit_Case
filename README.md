@@ -102,7 +102,7 @@ python3 scripts/verify_claims.py
 # VERIFY PASS (53/53 claims)
 ```
 
-The `verify` CI job runs the same command. A changed headline number fails the command. The full claim-to-check map is in [docs/verification.md](docs/verification.md).
+The `verify` CI job runs the same command. A changed headline number fails the command. The full claim-to-check map is in [docs/verification.md](docs/verification.md); a one-page reviewer addendum is at `docs/CMMS_Verification_Addendum.pdf`.
 
 A generated sample of the self-contained HTML report is at `docs/sample_report.html`.
 
@@ -250,6 +250,7 @@ mcp-server/                   # TypeScript MCP server + smoke test
 skills/cmms-import-audit/     # portable agent skill + install notes
 dbt/                          # 24-test incremental dbt-duckdb warehouse layer + lineage
 docs/CMMS_Import_Audit_Case_Study.pdf  # one-page case study
+docs/CMMS_Verification_Addendum.pdf   # one-page v0.14 verification addendum
 ```
 
 ## License
