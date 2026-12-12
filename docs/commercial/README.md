@@ -8,7 +8,7 @@ Three documents for turning the CMMS audit from a portfolio piece into a repeata
 | [white-label-license.md](white-label-license.md) | License terms for a CMMS implementation partner that wants to deliver the audit under its own brand. |
 | [design-partner-program.md](design-partner-program.md) | 90-day founding-partner offer, qualification questions and outreach email. |
 | [partner-targets.csv](partner-targets.csv) | 14 starting targets across US/Canada, Europe and APAC/Middle East, with time zone and entry angle. |
-| [outreach-tracker.csv](outreach-tracker.csv) | Empty tracker for 10–20 personalized partner conversations. |
+| [outreach-tracker.csv](outreach-tracker.csv) | Pre-filled with 14 public contact routes; named contacts only where publicly listed. |
 
 These are templates, not legal advice. Have a lawyer review before signing, especially for cross-border payment, tax, data transfer and governing law.
 

@@ -79,6 +79,8 @@ Do not mass-email. Work the list in [partner-targets.csv](partner-targets.csv); 
 
 Start with the A-priority rows. For Europe and APAC, use the regional office, not the global HQ. For US/Canada, use email and a short Loom; do not wait for a live call.
 
+`outreach-tracker.csv` is pre-filled with one public contact route per target. Where no named person is public, the row uses a team or regional-office route and says so; no names were guessed.
+
 If you need more targets, search on LinkedIn for: `CMMS implementation partner`, `maintenance data migration`, `reliability consultant`, `asset management consultant`, `CMMS master data`.
 
 ## Outreach email (120 words)
