@@ -28,4 +28,4 @@ The script does not read `out/summary.json` or any cached report. It runs the au
 
 The 1M-row benchmark is a throughput measurement on one VM, so its wall time and peak RSS are not fixed by this script. The `64/64 checks` line in the case study refers to the report's readiness checks, not to the 53 claims above. Neither is used as a quality claim.
 
-The `verify` CI job runs `python scripts/verify_claims.py` on every push and pull request.
+The `verify` CI job runs `python scripts/verify_claims.py` and `python scripts/decision_boundary.py` on every push and pull request. The gate decomposition is separate from the 53 headline claims; it checks that the sample clears all three guards and that both controls fail them.

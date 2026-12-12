@@ -36,6 +36,12 @@ With `--holdout 5`, the same swap rule is fitted on four-fifths of the engines a
 
 Both files are synthetic controls derived from the sample, not client data.
 
+## Why 70% / 50%?
+
+The gate has three guards: date inversion ≥ 70%, TSN inversion ≥ 50%, and a repaired trust gain > 15 points. At the chosen gate the sample sits **+23.9 points** above the date threshold, **+43.8 points** above the TSN threshold, and **+50.2 points** above the trust-gain floor. The controls fail all three.
+
+The trust guard is not redundant: at a permissive 10% / 10% inversion-only gate the dirty control would pass, but the 15-point gain guard rejects it because the swap makes trust worse (59.4 → 15.5). `python3 scripts/decision_boundary.py` prints the decomposition and returns `BOUNDARY PASS`. This is a descriptive boundary check, not a calibration; see [docs/decision-boundary.md](docs/decision-boundary.md).
+
 ## One-row evidence
 
 A useful **success** example is `B-6059 · HPT-03`:
@@ -197,7 +203,7 @@ The 1M-row run is a throughput test, not a quality claim: the synthetic file is 
 
 ## What this is / is not
 
-- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, a clear mapping-repair decision, an optional paired engine-cluster bootstrap for uncertainty, an engine-grouped holdout check for transfer, two negative controls, and a one-command verifier for 53 headline values; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; a 24-test incremental dbt warehouse layer that reproduces the 106 math-ready rows and survives a repeat build without duplication; and a four-op Dagster job with the same parity gate, a two-retry build, and a daily schedule that a Dagster instance can register and start.
+- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, a clear mapping-repair decision, an optional paired engine-cluster bootstrap for uncertainty, an engine-grouped holdout check for transfer, two negative controls, a three-guard decision-boundary check, and a one-command verifier for 53 headline values; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; a 24-test incremental dbt warehouse layer that reproduces the 106 math-ready rows and survives a repeat build without duplication; and a four-op Dagster job with the same parity gate, a two-retry build, and a daily schedule that a Dagster instance can register and start.
 - **Is not:** an LLM, a RAG system, a production SaaS, or evidence of a real customer engagement.
 - **Not claimed:** that every CMMS export has this exact defect, that 1M rows is the customer scale, or that the MCP server is a hosted product. The benchmark only shows the current implementation can process that size on one CPU.
 
@@ -239,6 +245,7 @@ scripts/run_pipeline.py       # audit -> dbt seed/build -> parity + repeat-build
 orchestration/                # four-op Dagster job + retry + startable daily schedule
 benchmark/results.json        # last benchmark output
 scripts/verify_claims.py      # one-command check of every headline number
+scripts/decision_boundary.py  # three-guard decomposition and margins
 mcp-server/                   # TypeScript MCP server + smoke test
 skills/cmms-import-audit/     # portable agent skill + install notes
 dbt/                          # 24-test incremental dbt-duckdb warehouse layer + lineage

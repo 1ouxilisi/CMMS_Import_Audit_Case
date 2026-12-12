@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cmms-import-audit"
-version = "0.13.0"
+version = "0.14.0"
 description = "Detect column-pair swaps and data-quality failures in CMMS / maintenance exports."
 readme = "README.md"
 requires-python = ">=3.10"
