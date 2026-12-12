@@ -4,17 +4,17 @@ Use these blocks in a CV, LinkedIn, cold email or interview. Keep the sample dis
 
 ## One line
 
-Built a Python/pandas audit that found a whole-column date/TSN swap in a 141-row CMMS export, recovering 106 usable rows from 5; shipped as an installable CLI with 13 tests, a TypeScript MCP server with a portable agent skill, a 14-case eval, a 24-test incremental dbt warehouse layer and a 1M-row benchmark.
+Built a Python/pandas audit that found a whole-column date/TSN swap in a 141-row CMMS export, recovering 106 usable rows from 5; shipped as an installable CLI with 13 tests, a 53-claim source verifier, a three-guard decision boundary, a TypeScript MCP server with a portable agent skill, a 14-case eval, a 24-test incremental dbt warehouse layer and a 1M-row benchmark.
 
 ## Three lines
 
 - The export looked complete but only 5 of 141 rows were usable for interval math.
 - One global column-pair swap recovered 101 rows: usable 5→106, trust score 4.3→69.5.
-- Packaged as an installable CLI (`cmms-audit`), custom header schema, self-contained HTML report, TypeScript MCP server with a portable agent skill, 14-case tool-contract eval, 24-test incremental dbt-duckdb warehouse layer, 13 tests and CI.
+- Packaged as an installable CLI (`cmms-audit`), custom header schema, self-contained HTML report, TypeScript MCP server with a portable agent skill, 14-case tool-contract eval, 24-test incremental dbt-duckdb warehouse layer, 13 tests, a 53-claim verifier, a gate-margin check and CI.
 
 ## Email / LinkedIn paragraph
 
-One recent project is a CMMS import audit. A maintenance export looked complete, but the removal/install date pair and the TSN/CSN pair had been swapped as whole columns; only 5 of 141 rows were usable. I built a Python/pandas audit that compares the raw and swapped builds, accepts the swap only when inversion rates are high and trust improves, and returns a line-by-line issue list instead of silently cleaning rows. The result was 106 usable rows and a trust score of 69.5/100. It is now an installable CLI with custom header mapping, a self-contained HTML report, 13 regression tests, CI and a 1M-row benchmark. Sample data, anonymized — not a client case.
+One recent project is a CMMS import audit. A maintenance export looked complete, but the removal/install date pair and the TSN/CSN pair had been swapped as whole columns; only 5 of 141 rows were usable. I built a Python/pandas audit that compares the raw and swapped builds, accepts the swap only when inversion rates are high and trust improves, and returns a line-by-line issue list instead of silently cleaning rows. The result was 106 usable rows and a trust score of 69.5/100. It is now an installable CLI with custom header mapping, a self-contained HTML report, 13 regression tests, a one-command 53-claim verifier, a three-guard boundary check, CI and a 1M-row benchmark. Sample data, anonymized — not a client case.
 
 ## Interview answers
 
@@ -66,3 +66,6 @@ It is a sample, not a client case. It does not write to the source system, does 
 - Agent skill: https://github.com/1ouxilisi/CMMS_Import_Audit_Case/tree/main/skills/cmms-import-audit
 - dbt warehouse: https://github.com/1ouxilisi/CMMS_Import_Audit_Case/tree/main/dbt
 - CV: https://1ouxilisi.github.io/CMMS_Import_Audit_Case/Hongxin_Zhang_CV.pdf
+- Verification addendum: https://1ouxilisi.github.io/CMMS_Import_Audit_Case/CMMS_Verification_Addendum.pdf
+- Reviewer guide: https://github.com/1ouxilisi/CMMS_Import_Audit_Case/blob/main/docs/reviewer-guide.md
+- Intake note: https://github.com/1ouxilisi/CMMS_Import_Audit_Case/blob/main/docs/intake.md
