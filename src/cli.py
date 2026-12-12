@@ -21,7 +21,7 @@ import fleet_intel as fi  # noqa: E402
 import report_html  # noqa: E402
 
 
-def build_summary(path, name=None, schema=None):
+def build_summary(path, name=None, schema=None, bootstrap=0):
     df, kind, header_idx = fi.read_any(str(path))
     aliases = fi.load_aliases(schema) if schema else None
     mapping = fi.map_columns(df, aliases=aliases)
@@ -50,6 +50,9 @@ def build_summary(path, name=None, schema=None):
     }
     fv["raw_metrics"] = raw_q
     fv["repaired_metrics"] = rep_q if detected else None
+    boot = fi.paired_cluster_bootstrap(raw_rows, rep_rows, n_boot=bootstrap) if bootstrap and detected else None
+    if boot:
+        fv["bootstrap"] = boot
 
     issue_counts = Counter(t for r in rows for t, _, _ in r["issues"])
     fail_rows = [r for r in rows if r["level"] == "fail"]
@@ -67,6 +70,7 @@ def build_summary(path, name=None, schema=None):
         "inversion": fv["inversion"],
         "raw_metrics": raw_q,
         "repaired_metrics": rep_q,
+        "bootstrap": boot,
         "trust_score": fv["trust_score"],
         "pass": fv["pass"],
         "warn": fv["warn"],
@@ -130,10 +134,11 @@ def main():
     ap.add_argument("--name", default=None)
     ap.add_argument("--lang", choices=["en", "zh"], default="en")
     ap.add_argument("--schema", default=None, help="JSON mapping canonical field -> custom header aliases")
+    ap.add_argument("--bootstrap", type=int, default=0, help="paired engine-cluster bootstrap resamples (e.g. 500)")
     args = ap.parse_args()
 
     name = args.name or Path(args.file).stem
-    summary, fv, rows = build_summary(args.file, name=name, schema=args.schema)
+    summary, fv, rows = build_summary(args.file, name=name, schema=args.schema, bootstrap=args.bootstrap)
     write_outputs(summary, fv, rows, args.out, lang=args.lang, name=name)
     print(json.dumps({k: summary[k] for k in (
         "rows", "unique_events", "swap_detected", "trust_score", "usable",

@@ -31,6 +31,7 @@ def render(summary, title=None):
     detected = bool(summary.get("swap_detected"))
     raw = summary.get("raw_metrics") or {}
     repaired = summary.get("repaired_metrics") or {}
+    boot = summary.get("bootstrap") or {}
     issues = sorted((summary.get("issue_counts") or {}).items(), key=lambda x: (-x[1], x[0]))
     columns = summary.get("columns") or {}
     failures = summary.get("sample_failures") or []
@@ -59,6 +60,20 @@ def render(summary, title=None):
             "</tr>"
         )
     failure_table = "".join(failure_rows) or "<tr><td colspan='5'>No sample failures.</td></tr>"
+
+    boot_html = ""
+    if boot:
+        rci = boot.get("repaired_trust_ci95") or [None, None]
+        uci = boot.get("repaired_usable_ci95") or [None, None]
+        gci = boot.get("trust_gain_ci95") or [None, None]
+        share = boot.get("trust_gain_positive_share")
+        share_txt = f"{share * 100:.0f}%" if isinstance(share, (int, float)) else "—"
+        boot_html = f"""
+  <h2>Robustness check</h2>
+  <p>Paired engine-cluster bootstrap, <b>{boot.get('n_boot')}</b> resamples over <b>{boot.get('clusters')}</b> engines.
+  Repaired trust 95% CI <b>{_num(rci[0])}–{_num(rci[1])}</b>; usable rows <b>{uci[0]}–{uci[1]}</b>.
+  Trust gain is positive in <b>{share_txt}</b> of resamples (95% CI {_num(gci[0])}–{_num(gci[1])}).</p>
+"""
 
     html = f"""<!doctype html>
 <html lang="en">
@@ -114,7 +129,7 @@ def render(summary, title=None):
       <tr><td>Pass / warn / fail</td><td class="num">{raw.get('pass', '—')} / {raw.get('warn', '—')} / {raw.get('fail', '—')}</td><td class="num">{repaired.get('pass', '—')} / {repaired.get('warn', '—')} / {repaired.get('fail', '—')}</td></tr>
     </tbody>
   </table>
-
+{boot_html}
   <h2>Issue list</h2>
   <table>
     <thead><tr><th>Issue</th><th class="num">Rows</th></tr></thead>

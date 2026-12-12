@@ -95,5 +95,5 @@ Do not quote a savings percentage from a dirty export. The sample case is a 141-
 - Do not delete duplicate or overlapping rows without an owner decision; export `issues.csv` for review.
 - The MCP server is a local stdio integration, not a hosted service.
 - The sample is **SAMPLE / anonymized / not a client case**. Do not present it as a customer outcome.
-- `build()` still parses rows in Python; the 1M-row benchmark is a throughput test, not a production SLA.
+- `build()` parses rows in Python; the 1M-row benchmark is a throughput test, not a production SLA. `--bootstrap N` adds engine-cluster CIs; not causal.
 - This skill does not call an LLM. It wraps deterministic checks and returns structured evidence.

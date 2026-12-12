@@ -25,6 +25,8 @@ Issue counts after repair: 21 duplicate rows, 18 overlapping intervals, 8 TSN in
 
 The detector does **not** edit rows one by one. It compares two builds of the same table — as-is and with the two column pairs swapped — and accepts the swap only when the inversion rates are high and trust improves materially.
 
+With `--bootstrap 500`, a paired engine-cluster bootstrap resamples the 60 engines (not rows) and reports uncertainty: repaired trust 95% CI **64.1–75.2**, usable rows **98–112**, and trust gain positive in **100%** of resamples (95% CI **56.8–73.8**). Rows from one engine are correlated, so the cluster is the engine; the interval is a robustness check, not a causal claim.
+
 ## One-row evidence
 
 A useful **success** example is `B-6059 · HPT-03`:
@@ -47,7 +49,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[test]"
 
-cmms-audit data/sample_cmms_export.csv --out out --name sample --lang en
+cmms-audit data/sample_cmms_export.csv --out out --name sample --lang en --bootstrap 500
 pytest -q
 python3 benchmark/scale.py
 ```
@@ -175,14 +177,14 @@ The 1M-row run is a throughput test, not a quality claim: the synthetic file is 
 
 ## What this is / is not
 
-- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, and a clear mapping-repair decision; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; a 24-test incremental dbt warehouse layer that reproduces the 106 math-ready rows and survives a repeat build without duplication; and a four-op Dagster job with the same parity gate, a two-retry build, and a daily schedule that a Dagster instance can register and start.
+- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, a clear mapping-repair decision, and an optional paired engine-cluster bootstrap for uncertainty; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; a 24-test incremental dbt warehouse layer that reproduces the 106 math-ready rows and survives a repeat build without duplication; and a four-op Dagster job with the same parity gate, a two-retry build, and a daily schedule that a Dagster instance can register and start.
 - **Is not:** an LLM, a RAG system, a production SaaS, or evidence of a real customer engagement.
 - **Not claimed:** that every CMMS export has this exact defect, that 1M rows is the customer scale, or that the MCP server is a hosted product. The benchmark only shows the current implementation can process that size on one CPU.
 
 ## What I would do next
 
 1. Vectorize the remaining per-row date/number parsing and benchmark 5M rows; add chunked XLSX ingestion.
-2. Add a confidence interval around the repair decision (bootstrap over rows) instead of a single trust delta.
+2. Extend the bootstrap to a pre-registered decision rule with a minimum effect size; the current interval is descriptive, not a formal test.
 3. Add an optional LLM layer that turns the issue list into a cited natural-language summary, with a small eval set and a rule-based baseline. The deterministic checks stay authoritative.
 4. Run a Dagster daemon with persistent run storage and alerting; the schedule can already be registered and started by an instance, but nothing ticks it on a cron. Add a Snowflake profile skeleton.
 5. Test on one real, anonymized export with a written data-processing agreement.
@@ -196,9 +198,10 @@ The 1M-row run is a throughput test, not a quality claim: the synthetic file is 
 - inversion rates and issue counts
 - `B-6059` as a valid repair example
 - `B-6036` as a mapping example that remains a failure after the global swap
+- the engine-cluster bootstrap CI brackets 69.5 trust / 106 usable, and the HTML report renders it
 
 ```text
-7 passed
+9 passed
 ```
 
 ## Files
@@ -206,9 +209,9 @@ The 1M-row run is a throughput test, not a quality claim: the synthetic file is 
 ```text
 data/sample_cmms_export.csv   # 141-row sample, 2 preamble lines + header
 src/cli.py                    # CLI + summary/output writers
-src/fleet_intel.py            # reader/build/checks/analyze/render
+src/fleet_intel.py            # reader/build/checks/analyze/bootstrap/render
 src/scorecard.py              # read_any(): encoding, separator, header offset
-tests/test_audit.py           # 7 regression tests
+tests/test_audit.py           # 9 regression tests
 benchmark/scale.py            # synthetic scale test + peak RSS
 scripts/run_pipeline.py       # audit -> dbt seed/build -> parity + repeat-build gate
 orchestration/                # four-op Dagster job + retry + startable daily schedule

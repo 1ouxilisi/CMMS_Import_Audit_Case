@@ -17,6 +17,7 @@
 import argparse
 import json
 import os
+import random
 import re
 import unicodedata
 from datetime import date, timedelta
@@ -222,6 +223,70 @@ def quick_metrics(rows):
     return {"trust": trust, "pass": passed, "warn": warned, "fail": failed, "usable": usable}
 
 
+def percentile(values, q):
+    """Linear-interpolated percentile; q in [0, 1]."""
+    if not values:
+        return None
+    xs = sorted(values)
+    pos = (len(xs) - 1) * q
+    lo = int(pos)
+    hi = min(lo + 1, len(xs) - 1)
+    return xs[lo] + (xs[hi] - xs[lo]) * (pos - lo)
+
+
+def paired_cluster_bootstrap(raw_rows, repaired_rows, n_boot=500, seed=17):
+    """Paired engine-cluster bootstrap for trust and usable-row uncertainty.
+
+    Rows from one engine are correlated, so resample engines, not rows. The
+    same engine draw is used for raw and repaired builds, making the gain a
+    paired difference. This is a robustness check, not a causal estimate.
+    """
+    def grouped(rows):
+        out = {}
+        for rec in rows:
+            out.setdefault(rec["eng"] or "__missing__", []).append(rec)
+        return out
+
+    raw_by = grouped(raw_rows)
+    rep_by = grouped(repaired_rows)
+    engines = sorted(set(raw_by) | set(rep_by))
+    if not engines or n_boot <= 0:
+        return None
+
+    rng = random.Random(seed)
+    raw_trust, rep_trust, raw_usable, rep_usable = [], [], [], []
+    for _ in range(n_boot):
+        picks = [rng.choice(engines) for _ in engines]
+        raw_sample = [r for eng in picks for r in raw_by.get(eng, ())]
+        rep_sample = [r for eng in picks for r in rep_by.get(eng, ())]
+        q_raw = quick_metrics(raw_sample)
+        q_rep = quick_metrics(rep_sample)
+        raw_trust.append(q_raw["trust"])
+        rep_trust.append(q_rep["trust"])
+        raw_usable.append(q_raw["usable"])
+        rep_usable.append(q_rep["usable"])
+
+    trust_gain = [b - a for a, b in zip(raw_trust, rep_trust)]
+    usable_gain = [b - a for a, b in zip(raw_usable, rep_usable)]
+
+    def ci(values, digits=1):
+        return [round(percentile(values, 0.025), digits), round(percentile(values, 0.975), digits)]
+
+    return {
+        "method": "paired engine-cluster bootstrap",
+        "n_boot": n_boot,
+        "clusters": len(engines),
+        "seed": seed,
+        "raw_trust_ci95": ci(raw_trust),
+        "repaired_trust_ci95": ci(rep_trust),
+        "trust_gain_ci95": ci(trust_gain),
+        "raw_usable_ci95": [int(round(v)) for v in ci(raw_usable, 0)],
+        "repaired_usable_ci95": [int(round(v)) for v in ci(rep_usable, 0)],
+        "usable_gain_ci95": [int(round(v)) for v in ci(usable_gain, 0)],
+        "trust_gain_positive_share": round(sum(1 for v in trust_gain if v > 0) / n_boot, 4),
+    }
+
+
 def inversion_rates(rows):
     both_dates = [r for r in rows if r["off"] and r["on"]]
     both_tsn = [r for r in rows if r["d_tsn"] is not None]
@@ -376,6 +441,10 @@ def render(fv, name):
     if fv["date_span"]:
         L.append(f"- 记录区间：{fv['date_span'][0]} → {fv['date_span'][1]}（跨度 {fv['span_days']} 天）")
     L.append(f"- 通过 {fv['pass']} · 警告 {fv['warn']} · 失败 {fv['fail']}；可用于间隔计算 {fv['usable']} 行")
+    boot = fv.get("bootstrap")
+    if boot:
+        tci, uci = boot["repaired_trust_ci95"], boot["repaired_usable_ci95"]
+        L.append(f"- Bootstrap（{boot['n_boot']} 次发动机聚类重采样）：可信度 95% CI {tci[0]}–{tci[1]}，可用 {uci[0]}–{uci[1]} 行")
     if fv["freshness_days"] is not None:
         stale = fv["freshness_days"] > 180
         L.append(f"- 数据新鲜度：最后一条拆下记录距今天 **{fv['freshness_days']} 天**"
@@ -480,6 +549,10 @@ def render_en(fv, name):
     if fv["date_span"]:
         L.append(f"- Date span: {fv['date_span'][0]} → {fv['date_span'][1]} ({fv['span_days']} days)")
     L.append(f"- Pass {fv['pass']} · Warn {fv['warn']} · Fail {fv['fail']}; usable for interval math {fv['usable']} rows")
+    boot = fv.get("bootstrap")
+    if boot:
+        tci, uci = boot["repaired_trust_ci95"], boot["repaired_usable_ci95"]
+        L.append(f"- Bootstrap ({boot['n_boot']} engine-cluster resamples): trust 95% CI {tci[0]}–{tci[1]}; usable {uci[0]}–{uci[1]} rows")
     if fv["freshness_days"] is not None:
         stale = fv["freshness_days"] > 180
         L.append(f"- Freshness: last removal is **{fv['freshness_days']} days** old" + (" — **ledger is stale**." if stale else "."))

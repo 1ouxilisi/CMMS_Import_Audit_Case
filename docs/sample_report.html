@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>sample — CMMS import audit</title>
+<title>Sample CMMS import audit — CMMS import audit</title>
 <style>
   :root { --ink:#17211b; --muted:#5e6b63; --line:#d9e0da; --green:#1b6b4a; --bg:#f5f8f5; }
   * { box-sizing:border-box; }
@@ -31,7 +31,7 @@
 <body>
 <main class="page">
   <div class="eyebrow">CMMS import audit · sample report</div>
-  <h1>sample</h1>
+  <h1>Sample CMMS import audit</h1>
   <p class="sub">sample_cmms_export.csv · 141 rows · 117 unique events · header row 3</p>
 
   <div class="verdict"><b>Verdict:</b> Usable for interval math, but review the remaining defects before planning.</div>
@@ -52,6 +52,11 @@
       <tr><td>Pass / warn / fail</td><td class="num">3 / 5 / 133</td><td class="num">77 / 35 / 29</td></tr>
     </tbody>
   </table>
+
+  <h2>Robustness check</h2>
+  <p>Paired engine-cluster bootstrap, <b>500</b> resamples over <b>60</b> engines.
+  Repaired trust 95% CI <b>64.1–75.2</b>; usable rows <b>98–112</b>.
+  Trust gain is positive in <b>100%</b> of resamples (95% CI 56.8–73.8).</p>
 
   <h2>Issue list</h2>
   <table>

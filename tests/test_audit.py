@@ -95,6 +95,19 @@ def test_custom_schema_maps_external_headers():
     assert mapping["csn_on"] == "CSN at Install"
 
 
+def test_bootstrap_ci_brackets_point_estimates():
+    summary, _, _ = build_summary(DATA, name="sample", bootstrap=200)
+    boot = summary["bootstrap"]
+    assert boot["n_boot"] == 200
+    assert boot["clusters"] == 60
+    lo, hi = boot["repaired_trust_ci95"]
+    assert lo <= 69.5 <= hi
+    lo, hi = boot["repaired_usable_ci95"]
+    assert lo <= 106 <= hi
+    assert boot["trust_gain_ci95"][0] > 0
+    assert boot["trust_gain_positive_share"] == 1.0
+
+
 def test_html_report_is_standalone():
     summary, _, _ = build_summary(DATA, name="sample")
     html = report_html.render(summary, title="sample")
@@ -103,3 +116,10 @@ def test_html_report_is_standalone():
     assert "Issue list" in html
     assert "<style>" in html
     assert "SAMPLE / anonymized / not a client case" in html
+
+
+def test_html_report_renders_bootstrap_block():
+    summary, _, _ = build_summary(DATA, name="sample", bootstrap=100)
+    html = report_html.render(summary, title="sample")
+    assert "Robustness check" in html
+    assert "Paired engine-cluster bootstrap" in html
