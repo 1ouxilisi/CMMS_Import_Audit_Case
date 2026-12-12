@@ -94,7 +94,7 @@ See [mcp-server/README.md](mcp-server/README.md) for client configuration and li
 
 ## dbt warehouse layer (DuckDB)
 
-`dbt/` turns the audited output into a warehouse layer: staging → quality flags → marts, with 31 SQL tests and a visible lineage graph. It reproduces the 106 math-ready rows by excluding negative intervals, TSN/CSN inversions, missing critical fields, and exact-key duplicates.
+`dbt/` turns the audited output into a warehouse layer: staging → quality flags → marts, with 24 SQL tests and a visible lineage graph. It reproduces the 106 math-ready rows by excluding negative intervals, TSN/CSN inversions, missing critical fields, and exact-key duplicates.
 
 ```bash
 cd dbt
@@ -106,7 +106,7 @@ dbt build --profiles-dir .
 dbt docs generate --profiles-dir .
 ```
 
-Result: `PASS=31 WARN=0 ERROR=0`; 141 rows, 60 engines, 7 part positions, 106 math-ready. This is dbt-duckdb, not a Snowflake production deployment; the model SQL is portable, but warehouse-specific performance and permissions are not tested. See [dbt/README.md](dbt/README.md) for model and test details.
+Result: `PASS=31` (24 data tests + 6 models + 1 seed), `WARN=0 ERROR=0`; 141 rows, 60 engines, 7 part positions, 106 math-ready. This is dbt-duckdb, not a Snowflake production deployment; the model SQL is portable, but warehouse-specific performance and permissions are not tested. See [dbt/README.md](dbt/README.md) for model and test details.
 
 ![dbt lineage](dbt/docs/lineage.png)
 
@@ -140,7 +140,7 @@ The 141k-row run is a throughput test, not a quality claim: the synthetic file i
 
 ## What this is / is not
 
-- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, and a clear mapping-repair decision; plus a TypeScript MCP adapter that exposes the audit to agent clients, and a 31-test dbt warehouse layer that reproduces the 106 math-ready rows.
+- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, and a clear mapping-repair decision; plus a TypeScript MCP adapter that exposes the audit to agent clients, and a 24-test dbt warehouse layer that reproduces the 106 math-ready rows.
 - **Is not:** an LLM, a RAG system, a production SaaS, or evidence of a real customer engagement.
 - **Not claimed:** that every CMMS export has this exact defect, that 141k rows is the customer scale, or that the MCP server is a hosted product. The benchmark only shows the current implementation can process that size on one CPU.
 
@@ -176,7 +176,7 @@ tests/test_audit.py           # 7 regression tests
 benchmark/scale.py            # synthetic scale test + peak RSS
 benchmark/results.json        # last benchmark output
 mcp-server/                   # TypeScript MCP server + smoke test
-dbt/                          # 31-test dbt-duckdb warehouse layer + lineage
+dbt/                          # 24-test dbt-duckdb warehouse layer + lineage
 docs/CMMS_Import_Audit_Case_Study.pdf  # one-page case study
 ```
 

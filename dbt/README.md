@@ -53,7 +53,7 @@ dbt docs generate --profiles-dir .
 
 `dbt build` on 2026-12-12:
 
-- `PASS=31 WARN=0 ERROR=0 SKIP=0`
+- `PASS=31` = 24 data tests + 6 models + 1 seed; `WARN=0 ERROR=0 SKIP=0`
 - 141 rows, 60 engines, 7 part positions
 - `is_interval_math_ready = 106` — the same usable count as the Python audit
 - audit levels: `pass 77 / warn 35 / fail 29`

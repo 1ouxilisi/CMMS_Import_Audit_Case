@@ -4,13 +4,13 @@ Use these blocks in a CV, LinkedIn, cold email or interview. Keep the sample dis
 
 ## One line
 
-Built a Python/pandas audit that found a whole-column date/TSN swap in a 141-row CMMS export, recovering 106 usable rows from 5; shipped as an installable CLI with 7 tests, a TypeScript MCP server, a 14-case eval, a 31-test dbt warehouse layer and a 141k-row benchmark.
+Built a Python/pandas audit that found a whole-column date/TSN swap in a 141-row CMMS export, recovering 106 usable rows from 5; shipped as an installable CLI with 7 tests, a TypeScript MCP server, a 14-case eval, a 24-test dbt warehouse layer and a 141k-row benchmark.
 
 ## Three lines
 
 - The export looked complete but only 5 of 141 rows were usable for interval math.
 - One global column-pair swap recovered 101 rows: usable 5→106, trust score 4.3→69.5.
-- Packaged as an installable CLI (`cmms-audit`), custom header schema, self-contained HTML report, TypeScript MCP server, 14-case tool-contract eval, 31-test dbt-duckdb warehouse layer, 7 tests and CI.
+- Packaged as an installable CLI (`cmms-audit`), custom header schema, self-contained HTML report, TypeScript MCP server, 14-case tool-contract eval, 24-test dbt-duckdb warehouse layer, 7 tests and CI.
 
 ## Email / LinkedIn paragraph
 
@@ -28,7 +28,7 @@ The raw build had 93.9% reversed date pairs and 93.8% negative TSN deltas. After
 `B-6059 · HPT-03`: raw off 2025-03-10, on 2025-03-25, TSN 407.9→498.4 (fail). After the swap: off 2025-03-25, on 2025-03-10, 15 days on wing (pass). `B-6036` is deliberately kept as a counter-example: it looks valid raw but remains one of the 29 failures after the swap.
 
 **How do you know it is not overfit?**
-Seven regression tests cover the 5→106 / 4.3→69.5 result, issue counts, B-6059, B-6036, custom headers and HTML output. A separate 31-test dbt layer rebuilds the warehouse view and reproduces the 106 math-ready rows. CI runs both on every push. The 141k-row benchmark is a throughput test, not a quality claim.
+Seven regression tests cover the 5→106 / 4.3→69.5 result, issue counts, B-6059, B-6036, custom headers and HTML output. A separate 24-test dbt layer rebuilds the warehouse view and reproduces the 106 math-ready rows. CI runs both on every push. The 141k-row benchmark is a throughput test, not a quality claim.
 
 **What are the limits?**
 It is a sample, not a client case. It does not write to the source system, does not do sensor-based remaining-life prediction, and `build()` still uses `iterrows`; vectorizing is the next step for multi-million-row exports. The audit reports 29 remaining failures rather than pretending the data is clean.
@@ -43,7 +43,7 @@ It is a sample, not a client case. It does not write to the source system, does 
 
 ## If the role is data engineering / analytics engineering
 
-- Added a dbt-duckdb warehouse layer (`dbt/`) with staging, intermediate, and mart models; 31 SQL tests; and a visible lineage graph.
+- Added a dbt-duckdb warehouse layer (`dbt/`) with staging, intermediate, and mart models; 24 SQL tests; and a visible lineage graph.
 - The warehouse gate reproduces the Python audit's `106` math-ready rows by excluding negative intervals, TSN/CSN inversions, missing critical fields, and exact-key duplicates.
 - Tests assert row count `141`, engines `60`, parts `7`, audit levels `77/35/29`, flags `5/8/5`, `B-6059` (15 days, pass), `B-6036` (-13 days, fail), and exactly `106` math-ready rows.
 - Limits: dbt-duckdb, not Snowflake production; no Airflow/Dagster orchestration, incremental models, or snapshots yet. The model SQL is portable; warehouse-specific performance and permissions are not tested.
