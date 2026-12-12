@@ -1,6 +1,8 @@
 """Verify the orchestration contract: schedule fields and retry behavior."""
 from __future__ import annotations
 
+import logging
+
 from dagster import RetryPolicy, job, op
 
 from orchestration.dagster_job import cmms_pipeline_job, daily_schedule, dbt_build_op
@@ -31,7 +33,11 @@ def main() -> int:
     def retry_probe_job() -> None:
         flaky_op()
 
-    result = retry_probe_job.execute_in_process(raise_on_error=False)
+    logging.disable(logging.CRITICAL)
+    try:
+        result = retry_probe_job.execute_in_process(raise_on_error=False)
+    finally:
+        logging.disable(logging.NOTSET)
     assert result.success, "retry probe did not recover"
     assert calls["n"] == 2, calls["n"]
 
