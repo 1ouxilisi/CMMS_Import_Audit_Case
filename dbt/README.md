@@ -90,12 +90,12 @@ The 106 match is the point: dbt can reproduce the warehouse-level usable count w
 ## What this does not prove
 
 - It is **dbt-duckdb**, not dbt-Snowflake. The model SQL is portable, but warehouse-specific performance, clustering, and permissions are not tested.
-- No Airflow/Dagster orchestration or snapshots yet. The incremental fact uses a 7-day `off_date` lookback, not a full CDC/merge strategy.
+- The pipeline is wrapped in a four-op Dagster job, but there is no Dagster deployment, schedule, or run storage, and no snapshots yet. The incremental fact uses a 7-day `off_date` lookback, not a full CDC/merge strategy.
 - The seed is the audit output, not a live source-system extract. The Python audit is still the system of record for detection.
 - The 106 count is a warehouse gate, not the audit’s 69.5 trust score. Trust scoring stays in Python.
 
 ## Next
 
 1. Add a Snowflake profile skeleton (no credentials) and a `dbt build --target snowflake` CI job behind a secret.
-2. Wrap `dbt build` in an Airflow/Dagster job with a failure callback.
+2. Add a Dagster schedule/retry policy and run storage; the current job executes in-process.
 3. Add a source `updated_at` column and replace the 7-day lookback with a proper merge watermark.

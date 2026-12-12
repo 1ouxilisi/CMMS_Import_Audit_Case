@@ -130,6 +130,27 @@ print(json.dumps({
     return json.loads(proc.stdout.strip().splitlines()[-1])
 
 
+def parity_failures(summary: dict[str, object], warehouse: dict[str, object]) -> list[str]:
+    failures: list[str] = []
+    if warehouse["total"] != summary["rows"]:
+        failures.append(f"row count mismatch: audit {summary['rows']} vs dbt {warehouse['total']}")
+    if warehouse["unique_uids"] != warehouse["total"]:
+        failures.append(
+            f"event_uid is not unique: {warehouse['unique_uids']} distinct for {warehouse['total']} rows"
+        )
+    if warehouse["math_ready"] != summary["usable"]:
+        failures.append(
+            f"usable mismatch: audit {summary['usable']} vs dbt {warehouse['math_ready']}"
+        )
+    if summary["swap_detected"] is not True:
+        failures.append("audit did not detect the expected global swap")
+    if not warehouse["b6059"] or not warehouse["b6059"]["ready"] or warehouse["b6059"]["days"] != 15:
+        failures.append(f"B-6059 evidence mismatch: {warehouse['b6059']}")
+    if not warehouse["b6036"] or warehouse["b6036"]["ready"]:
+        failures.append(f"B-6036 counter-example mismatch: {warehouse['b6036']}")
+    return failures
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--keep", action="store_true", help="keep the existing out/pipeline directory")
@@ -213,23 +234,7 @@ def main() -> int:
         "repeat_builds": args.repeat,
     }
 
-    failures: list[str] = []
-    if warehouse["total"] != summary["rows"]:
-        failures.append(f"row count mismatch: audit {summary['rows']} vs dbt {warehouse['total']}")
-    if warehouse["unique_uids"] != warehouse["total"]:
-        failures.append(
-            f"event_uid is not unique: {warehouse['unique_uids']} distinct for {warehouse['total']} rows"
-        )
-    if warehouse["math_ready"] != summary["usable"]:
-        failures.append(
-            f"usable mismatch: audit {summary['usable']} vs dbt {warehouse['math_ready']}"
-        )
-    if summary["swap_detected"] is not True:
-        failures.append("audit did not detect the expected global swap")
-    if not warehouse["b6059"] or not warehouse["b6059"]["ready"] or warehouse["b6059"]["days"] != 15:
-        failures.append(f"B-6059 evidence mismatch: {warehouse['b6059']}")
-    if not warehouse["b6036"] or warehouse["b6036"]["ready"]:
-        failures.append(f"B-6036 counter-example mismatch: {warehouse['b6036']}")
+    failures = parity_failures(summary, warehouse)
 
     second = None
     if args.repeat > 1:

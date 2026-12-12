@@ -76,6 +76,7 @@
         <li>Portable agent skill (<code>skills/cmms-import-audit</code>) with tool order, evidence rules, and a CI validator.</li>
         <li>14-case tool-contract eval: 14/14 tool, 0/14 zero-information control.</li>
         <li>End-to-end audit → seed → dbt build pipeline with a 141-row / 106-usable parity gate and a repeat-build idempotency check.</li>
+        <li>Four-op Dagster job over the same steps, with the parity gate as the final op.</li>
         <li>24-test incremental dbt-duckdb warehouse layer reproduces the 106 math-ready rows with a visible lineage graph.</li>
         <li>7 regression tests, CI on every push, 141k-row benchmark.</li>
       </ul>
