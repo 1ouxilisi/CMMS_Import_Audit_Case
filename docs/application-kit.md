@@ -4,13 +4,13 @@ Use these blocks in a CV, LinkedIn, cold email or interview. Keep the sample dis
 
 ## One line
 
-Built a Python/pandas audit that found a whole-column date/TSN swap in a 141-row CMMS export, recovering 106 usable rows from 5; shipped as an installable CLI with 7 tests, a TypeScript MCP server, a 14-case eval, a 24-test dbt warehouse layer and a 141k-row benchmark.
+Built a Python/pandas audit that found a whole-column date/TSN swap in a 141-row CMMS export, recovering 106 usable rows from 5; shipped as an installable CLI with 7 tests, a TypeScript MCP server with a portable agent skill, a 14-case eval, a 24-test dbt warehouse layer and a 141k-row benchmark.
 
 ## Three lines
 
 - The export looked complete but only 5 of 141 rows were usable for interval math.
 - One global column-pair swap recovered 101 rows: usable 5→106, trust score 4.3→69.5.
-- Packaged as an installable CLI (`cmms-audit`), custom header schema, self-contained HTML report, TypeScript MCP server, 14-case tool-contract eval, 24-test dbt-duckdb warehouse layer, 7 tests and CI.
+- Packaged as an installable CLI (`cmms-audit`), custom header schema, self-contained HTML report, TypeScript MCP server with a portable agent skill, 14-case tool-contract eval, 24-test dbt-duckdb warehouse layer, 7 tests and CI.
 
 ## Email / LinkedIn paragraph
 
@@ -38,6 +38,7 @@ It is a sample, not a client case. It does not write to the source system, does 
 - Added a TypeScript MCP server (`mcp-server/`) on `@modelcontextprotocol/sdk` with three tools: `audit_cmms_export`, `explain_audit_summary`, `explain_b6059`.
 - The server wraps the deterministic Python audit over stdio; it does not call an LLM and does not let the model invent row-level evidence.
 - Added a 14-case tool-contract eval with a zero-information control: `14/14` tool, `0/14` control, 3 tool calls, ~1.4–2.1 s including Python startup. It is explicitly a contract eval, not a model-quality benchmark.
+- Added a portable agent skill (`skills/cmms-import-audit/SKILL.md`) with trigger conditions, tool order, B-6059 / B-6036 evidence rules, and an output contract; `npm run skill:check` validates it in CI.
 - End-to-end smoke test starts the server, lists tools, audits the 141-row sample, asserts `106` usable rows / trust `69.5`, and checks the `B-6059` row.
 - This is the part that maps to AI-tool / MCP roles: tool schemas, subprocess boundary, error handling, a domain-specific explanation tool, and an eval gate.
 
@@ -60,5 +61,6 @@ It is a sample, not a client case. It does not write to the source system, does 
 - Repo: https://github.com/1ouxilisi/CMMS_Import_Audit_Case
 - Sample report: https://1ouxilisi.github.io/CMMS_Import_Audit_Case/sample_report.html
 - MCP server: https://github.com/1ouxilisi/CMMS_Import_Audit_Case/tree/main/mcp-server
+- Agent skill: https://github.com/1ouxilisi/CMMS_Import_Audit_Case/tree/main/skills/cmms-import-audit
 - dbt warehouse: https://github.com/1ouxilisi/CMMS_Import_Audit_Case/tree/main/dbt
 - CV: https://1ouxilisi.github.io/CMMS_Import_Audit_Case/Hongxin_Zhang_CV.pdf

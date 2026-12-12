@@ -10,7 +10,8 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "smoke": "node scripts/smoke.mjs",
-    "eval": "node evals/run.mjs"
+    "eval": "node evals/run.mjs",
+    "skill:check": "node scripts/validate-skill.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

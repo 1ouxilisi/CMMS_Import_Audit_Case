@@ -31,6 +31,7 @@ jobs:
       - run: cd mcp-server && npm run build
       - run: cd mcp-server && npm run smoke
       - run: cd mcp-server && npm run eval
+      - run: cd mcp-server && npm run skill:check
   dbt:
     runs-on: ubuntu-latest
     steps:

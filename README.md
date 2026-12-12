@@ -92,6 +92,17 @@ npm run eval
 
 See [mcp-server/README.md](mcp-server/README.md) for client configuration and limits. The server is a sample integration, not a hosted service.
 
+## Agent skill
+
+`skills/cmms-import-audit/SKILL.md` packages the audit as a portable skill for MCP-capable agent clients. It defines trigger conditions, the order of tool calls, the B-6059 / B-6036 evidence rules, and the output contract. Install notes are in [skills/README.md](skills/README.md).
+
+```bash
+cd mcp-server
+npm run skill:check
+```
+
+The validator checks the frontmatter, the three tool names, the evidence pair, the sample disclaimer, and the line budget. It is a structural check, not a model-quality benchmark.
+
 ## dbt warehouse layer (DuckDB)
 
 `dbt/` turns the audited output into a warehouse layer: staging → quality flags → marts, with 24 SQL tests and a visible lineage graph. It reproduces the 106 math-ready rows by excluding negative intervals, TSN/CSN inversions, missing critical fields, and exact-key duplicates.
@@ -140,7 +151,7 @@ The 141k-row run is a throughput test, not a quality claim: the synthetic file i
 
 ## What this is / is not
 
-- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, and a clear mapping-repair decision; plus a TypeScript MCP adapter that exposes the audit to agent clients, and a 24-test dbt warehouse layer that reproduces the 106 math-ready rows.
+- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, and a clear mapping-repair decision; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; and a 24-test dbt warehouse layer that reproduces the 106 math-ready rows.
 - **Is not:** an LLM, a RAG system, a production SaaS, or evidence of a real customer engagement.
 - **Not claimed:** that every CMMS export has this exact defect, that 141k rows is the customer scale, or that the MCP server is a hosted product. The benchmark only shows the current implementation can process that size on one CPU.
 
@@ -176,6 +187,7 @@ tests/test_audit.py           # 7 regression tests
 benchmark/scale.py            # synthetic scale test + peak RSS
 benchmark/results.json        # last benchmark output
 mcp-server/                   # TypeScript MCP server + smoke test
+skills/cmms-import-audit/     # portable agent skill + install notes
 dbt/                          # 24-test dbt-duckdb warehouse layer + lineage
 docs/CMMS_Import_Audit_Case_Study.pdf  # one-page case study
 ```
