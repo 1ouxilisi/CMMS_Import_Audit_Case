@@ -9,3 +9,6 @@ benchmark/tmp/
 *.egg-info/
 build/
 dist/
+node_modules/
+*.tsbuildinfo
+mcp-server/dist/

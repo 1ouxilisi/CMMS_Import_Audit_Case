@@ -78,6 +78,19 @@ Required canonical fields are `eng`, `pn`, and `off`; `on`, `tsn_*`, `csn_*`, an
 
 A generated sample of the self-contained HTML report is at `docs/sample_report.html`.
 
+## MCP server (TypeScript)
+
+`mcp-server/` wraps the Python audit as a stdio MCP server for agent clients. It exposes `audit_cmms_export`, `explain_audit_summary`, and `explain_b6059`, with explicit JSON schemas and an end-to-end smoke test.
+
+```bash
+cd mcp-server
+npm ci
+npm run build
+npm run smoke
+```
+
+See [mcp-server/README.md](mcp-server/README.md) for client configuration and limits. The server is a sample integration, not a hosted service.
+
 ## Architecture
 
 ```text
@@ -108,9 +121,9 @@ The 141k-row run is a throughput test, not a quality claim: the synthetic file i
 
 ## What this is / is not
 
-- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, and a clear mapping-repair decision.
+- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, and a clear mapping-repair decision; plus a TypeScript MCP adapter that exposes the audit to agent clients.
 - **Is not:** an LLM, a RAG system, a production SaaS, or evidence of a real customer engagement.
-- **Not claimed:** that every CMMS export has this exact defect, or that 141k rows is the customer scale. The benchmark only shows the current implementation can process that size on one CPU.
+- **Not claimed:** that every CMMS export has this exact defect, that 141k rows is the customer scale, or that the MCP server is a hosted product. The benchmark only shows the current implementation can process that size on one CPU.
 
 ## What I would do next
 
@@ -143,6 +156,7 @@ src/scorecard.py              # read_any(): encoding, separator, header offset
 tests/test_audit.py           # 7 regression tests
 benchmark/scale.py            # synthetic scale test + peak RSS
 benchmark/results.json        # last benchmark output
+mcp-server/                   # TypeScript MCP server + smoke test
 docs/CMMS_Import_Audit_Case_Study.pdf  # one-page case study
 ```
 

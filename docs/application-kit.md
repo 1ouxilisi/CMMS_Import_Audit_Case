@@ -33,6 +33,13 @@ Seven regression tests cover the 5→106 / 4.3→69.5 result, issue counts, B-60
 **What are the limits?**
 It is a sample, not a client case. It does not write to the source system, does not do sensor-based remaining-life prediction, and `build()` still uses `iterrows`; vectorizing is the next step for multi-million-row exports. The audit reports 29 remaining failures rather than pretending the data is clean.
 
+## If the role is AI tooling / MCP
+
+- Added a TypeScript MCP server (`mcp-server/`) on `@modelcontextprotocol/sdk` with three tools: `audit_cmms_export`, `explain_audit_summary`, `explain_b6059`.
+- The server wraps the deterministic Python audit over stdio; it does not call an LLM and does not let the model invent row-level evidence.
+- End-to-end smoke test starts the server, lists tools, audits the 141-row sample, asserts `106` usable rows / trust `69.5`, and checks the `B-6059` row.
+- This is the part that maps to AI-tool / MCP roles: tool schemas, subprocess boundary, error handling, and a domain-specific explanation tool.
+
 ## Do not say
 
 - “This saved a client 16.2%.” The corrected sample number is 12.1%; the 16.2% was the dirty-data claim.
@@ -44,3 +51,4 @@ It is a sample, not a client case. It does not write to the source system, does 
 - Project page: https://1ouxilisi.github.io/CMMS_Import_Audit_Case/
 - Repo: https://github.com/1ouxilisi/CMMS_Import_Audit_Case
 - Sample report: https://1ouxilisi.github.io/CMMS_Import_Audit_Case/sample_report.html
+- MCP server: https://github.com/1ouxilisi/CMMS_Import_Audit_Case/tree/main/mcp-server
