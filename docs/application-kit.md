@@ -49,7 +49,7 @@ It is a sample, not a client case. It does not write to the source system, does 
 - Added `orchestration/dagster_job.py`: four ops (audit, seed, dbt build, parity) with the same gate; `python -m orchestration.run_job` executes it in-process.
 - The warehouse gate reproduces the Python audit's `106` math-ready rows by excluding negative intervals, TSN/CSN inversions, missing critical fields, and exact-key duplicates.
 - Tests assert row count `141`, engines `60`, parts `7`, audit levels `77/35/29`, flags `5/8/5`, `B-6059` (15 days, pass), `B-6036` (-13 days, fail), and exactly `106` math-ready rows.
-- Limits: dbt-duckdb, not Snowflake production; no Dagster daemon or deployed schedule yet; the job runs in-process, and the 02:00 schedule is only a definition. No snapshots. The incremental fact uses a 7-day `off_date` lookback, not a full CDC merge. The model SQL is portable; warehouse-specific performance and permissions are not tested.
+- Limits: dbt-duckdb, not Snowflake production; no Dagster daemon or cron tick yet; the job runs in-process, and the 02:00 schedule can be registered and started by an instance but is stopped after the smoke test. No snapshots. The incremental fact uses a 7-day `off_date` lookback, not a full CDC merge. The model SQL is portable; warehouse-specific performance and permissions are not tested.
 
 ## Do not say
 

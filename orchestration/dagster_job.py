@@ -16,7 +16,7 @@ import shutil
 import sys
 from typing import Any, Dict
 
-from dagster import RetryPolicy, ScheduleDefinition, job, op
+from dagster import Definitions, RetryPolicy, ScheduleDefinition, job, op
 
 from scripts import run_pipeline as pipeline
 
@@ -137,3 +137,7 @@ daily_schedule = ScheduleDefinition(
     name="daily_cmms_pipeline",
     description="Run the CMMS audit -> dbt -> parity pipeline every day at 02:00 CST.",
 )
+
+# Repository-level definitions make the job and schedule discoverable by a
+# Dagster instance / daemon. The schedule is still not started automatically.
+defs = Definitions(jobs=[cmms_pipeline_job], schedules=[daily_schedule])

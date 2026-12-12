@@ -131,11 +131,11 @@ pip install -r dbt/requirements.txt
 python3 scripts/run_pipeline.py --repeat 2
 ```
 
-The CI `pipeline` job runs the same command. This is an integration gate, not an orchestrator: it proves the Python output can drive the dbt layer, that both gates agree, and that a second incremental build does not duplicate or drop rows. `fct_engine_intervals` is a real incremental model (`event_uid` unique key, 7-day `off_date` lookback). A separate four-op Dagster job wraps the same steps, adds a two-retry policy on the dbt build, and defines a daily 02:00 Asia/Shanghai schedule; deploying that schedule (Dagster instance + daemon) and snapshots are still future work.
+The CI `pipeline` job runs the same command. This is an integration gate, not an orchestrator: it proves the Python output can drive the dbt layer, that both gates agree, and that a second incremental build does not duplicate or drop rows. `fct_engine_intervals` is a real incremental model (`event_uid` unique key, 7-day `off_date` lookback). A separate four-op Dagster job wraps the same steps, adds a two-retry policy on the dbt build, and defines a daily 02:00 Asia/Shanghai schedule that a real Dagster instance can register and start; a daemon that actually ticks it and snapshots are still future work.
 
 ## Dagster orchestration
 
-`orchestration/dagster_job.py` defines four ops — audit, seed, dbt build, parity — and runs `dbt build` twice inside the build op. The build op has `RetryPolicy(max_retries=2)`, and `daily_schedule` defines a 02:00 Asia/Shanghai run. The schedule is a definition, not a deployed schedule; it needs a Dagster instance and daemon. `orchestration/verify.py` checks the cron, timezone, and an actual two-attempt retry probe.
+`orchestration/dagster_job.py` defines four ops — audit, seed, dbt build, parity — and runs `dbt build` twice inside the build op. The build op has `RetryPolicy(max_retries=2)`, and `daily_schedule` defines a 02:00 Asia/Shanghai run. `orchestration/verify.py` checks the cron, timezone, and an actual two-attempt retry probe; `orchestration/deploy_smoke.py` creates a temporary `DAGSTER_HOME`, registers the schedule, starts it, asserts `RUNNING`, and stops it. No daemon is running, so the schedule will not fire on its own.
 
 ```bash
 pip install -r orchestration/requirements.txt
@@ -175,7 +175,7 @@ The 1M-row run is a throughput test, not a quality claim: the synthetic file is 
 
 ## What this is / is not
 
-- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, and a clear mapping-repair decision; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; a 24-test incremental dbt warehouse layer that reproduces the 106 math-ready rows and survives a repeat build without duplication; and a four-op Dagster job with the same parity gate, a two-retry build, and a daily schedule definition.
+- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, and a clear mapping-repair decision; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; a 24-test incremental dbt warehouse layer that reproduces the 106 math-ready rows and survives a repeat build without duplication; and a four-op Dagster job with the same parity gate, a two-retry build, and a daily schedule that a Dagster instance can register and start.
 - **Is not:** an LLM, a RAG system, a production SaaS, or evidence of a real customer engagement.
 - **Not claimed:** that every CMMS export has this exact defect, that 1M rows is the customer scale, or that the MCP server is a hosted product. The benchmark only shows the current implementation can process that size on one CPU.
 
@@ -184,7 +184,7 @@ The 1M-row run is a throughput test, not a quality claim: the synthetic file is 
 1. Vectorize the remaining per-row date/number parsing and benchmark 5M rows; add chunked XLSX ingestion.
 2. Add a confidence interval around the repair decision (bootstrap over rows) instead of a single trust delta.
 3. Add an optional LLM layer that turns the issue list into a cited natural-language summary, with a small eval set and a rule-based baseline. The deterministic checks stay authoritative.
-4. Deploy the Dagster schedule with an instance/daemon and run storage; add a Snowflake profile skeleton. The schedule definition exists, but nothing ticks it in production.
+4. Run a Dagster daemon with persistent run storage and alerting; the schedule can already be registered and started by an instance, but nothing ticks it on a cron. Add a Snowflake profile skeleton.
 5. Test on one real, anonymized export with a written data-processing agreement.
 
 ## Tests
@@ -211,7 +211,7 @@ src/scorecard.py              # read_any(): encoding, separator, header offset
 tests/test_audit.py           # 7 regression tests
 benchmark/scale.py            # synthetic scale test + peak RSS
 scripts/run_pipeline.py       # audit -> dbt seed/build -> parity + repeat-build gate
-orchestration/                # four-op Dagster job + retry + daily schedule definition
+orchestration/                # four-op Dagster job + retry + startable daily schedule
 benchmark/results.json        # last benchmark output
 mcp-server/                   # TypeScript MCP server + smoke test
 skills/cmms-import-audit/     # portable agent skill + install notes
