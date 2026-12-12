@@ -58,6 +58,15 @@
   Repaired trust 95% CI <b>64.1–75.2</b>; usable rows <b>98–112</b>.
   Trust gain is positive in <b>100%</b> of resamples (95% CI 56.8–73.8).</p>
 
+  <h2>Generalization check</h2>
+  <p>Engine-grouped <b>5</b>-fold holdout (seed 17). The swap rule is fitted only on the training engines and evaluated on held-out engines.
+  Detected in <b>5/5</b> folds; held-out trust gain median <b>63.4</b>
+  (range 60.7–73.9), usable gain 18–21 rows.</p>
+  <table>
+    <thead><tr><th>Fold</th><th>Swap detected</th><th class="num">Raw trust</th><th class="num">Held-out trust</th><th class="num">Trust gain</th><th class="num">Usable gain</th></tr></thead>
+    <tbody><tr><td>1</td><td>yes</td><td class='num'>5.3</td><td class='num'>68.7</td><td class='num'>63.4</td><td class='num'>21</td></tr><tr><td>2</td><td>yes</td><td class='num'>3.8</td><td class='num'>77.7</td><td class='num'>73.9</td><td class='num'>21</td></tr><tr><td>3</td><td>yes</td><td class='num'>5.9</td><td class='num'>68.1</td><td class='num'>62.2</td><td class='num'>20</td></tr><tr><td>4</td><td>yes</td><td class='num'>6.2</td><td class='num'>66.9</td><td class='num'>60.7</td><td class='num'>18</td></tr><tr><td>5</td><td>yes</td><td class='num'>0.0</td><td class='num'>66.9</td><td class='num'>66.9</td><td class='num'>21</td></tr></tbody>
+  </table>
+
   <h2>Issue list</h2>
   <table>
     <thead><tr><th>Issue</th><th class="num">Rows</th></tr></thead>

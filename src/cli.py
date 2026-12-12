@@ -21,7 +21,7 @@ import fleet_intel as fi  # noqa: E402
 import report_html  # noqa: E402
 
 
-def build_summary(path, name=None, schema=None, bootstrap=0):
+def build_summary(path, name=None, schema=None, bootstrap=0, holdout=0):
     df, kind, header_idx = fi.read_any(str(path))
     aliases = fi.load_aliases(schema) if schema else None
     mapping = fi.map_columns(df, aliases=aliases)
@@ -31,28 +31,25 @@ def build_summary(path, name=None, schema=None, bootstrap=0):
 
     raw_rows = fi.build(df, mapping, swap=False)
     raw_q = fi.quick_metrics(raw_rows)
-    date_inv, tsn_inv, n_dates, n_tsn = fi.inversion_rates(raw_rows)
 
     rep_rows = fi.build(df, mapping, swap=True)
     rep_q = fi.quick_metrics(rep_rows)
-    detected = date_inv >= 0.70 and tsn_inv >= 0.50 and rep_q["trust"] > raw_q["trust"] + 15
+    detected, inversion = fi.detect_swap(raw_rows, rep_rows)
 
     rows = rep_rows if detected else raw_rows
     fv = fi.analyze(rows)
     fv["columns"] = mapping
     fv["header_row"] = header_idx + 1
     fv["swap_detected"] = detected
-    fv["inversion"] = {
-        "date_rate": date_inv,
-        "tsn_rate": tsn_inv,
-        "rows_with_dates": n_dates,
-        "rows_with_tsn": n_tsn,
-    }
+    fv["inversion"] = inversion
     fv["raw_metrics"] = raw_q
     fv["repaired_metrics"] = rep_q if detected else None
     boot = fi.paired_cluster_bootstrap(raw_rows, rep_rows, n_boot=bootstrap) if bootstrap and detected else None
     if boot:
         fv["bootstrap"] = boot
+    hold = fi.engine_holdout(df, mapping, folds=holdout) if holdout else None
+    if hold:
+        fv["holdout"] = hold
 
     issue_counts = Counter(t for r in rows for t, _, _ in r["issues"])
     fail_rows = [r for r in rows if r["level"] == "fail"]
@@ -71,6 +68,7 @@ def build_summary(path, name=None, schema=None, bootstrap=0):
         "raw_metrics": raw_q,
         "repaired_metrics": rep_q,
         "bootstrap": boot,
+        "holdout": hold,
         "trust_score": fv["trust_score"],
         "pass": fv["pass"],
         "warn": fv["warn"],
@@ -135,10 +133,11 @@ def main():
     ap.add_argument("--lang", choices=["en", "zh"], default="en")
     ap.add_argument("--schema", default=None, help="JSON mapping canonical field -> custom header aliases")
     ap.add_argument("--bootstrap", type=int, default=0, help="paired engine-cluster bootstrap resamples (e.g. 500)")
+    ap.add_argument("--holdout", type=int, default=0, help="engine-grouped k-fold holdout check (e.g. 5)")
     args = ap.parse_args()
 
     name = args.name or Path(args.file).stem
-    summary, fv, rows = build_summary(args.file, name=name, schema=args.schema, bootstrap=args.bootstrap)
+    summary, fv, rows = build_summary(args.file, name=name, schema=args.schema, bootstrap=args.bootstrap, holdout=args.holdout)
     write_outputs(summary, fv, rows, args.out, lang=args.lang, name=name)
     print(json.dumps({k: summary[k] for k in (
         "rows", "unique_events", "swap_detected", "trust_score", "usable",

@@ -75,6 +75,26 @@ def render(summary, title=None):
   Trust gain is positive in <b>{share_txt}</b> of resamples (95% CI {_num(gci[0])}–{_num(gci[1])}).</p>
 """
 
+    holdout = summary.get("holdout") or {}
+    hold_html = ""
+    if holdout:
+        fold_rows = "".join(
+            f"<tr><td>{f.get('fold')}</td><td>{'yes' if f.get('detected') else 'no'}</td>"
+            f"<td class='num'>{_num(f.get('test_raw_trust'))}</td><td class='num'>{_num(f.get('test_trust'))}</td>"
+            f"<td class='num'>{f.get('trust_gain')}</td><td class='num'>{f.get('usable_gain')}</td></tr>"
+            for f in holdout.get("per_fold", [])
+        )
+        hold_html = f"""
+  <h2>Generalization check</h2>
+  <p>Engine-grouped <b>{holdout.get('folds')}</b>-fold holdout (seed {holdout.get('seed')}). The swap rule is fitted only on the training engines and evaluated on held-out engines.
+  Detected in <b>{holdout.get('detected_folds')}/{holdout.get('folds')}</b> folds; held-out trust gain median <b>{holdout.get('trust_gain_median')}</b>
+  (range {holdout.get('trust_gain_min')}–{holdout.get('trust_gain_max')}), usable gain {holdout.get('usable_gain_min')}–{holdout.get('usable_gain_max')} rows.</p>
+  <table>
+    <thead><tr><th>Fold</th><th>Swap detected</th><th class="num">Raw trust</th><th class="num">Held-out trust</th><th class="num">Trust gain</th><th class="num">Usable gain</th></tr></thead>
+    <tbody>{fold_rows}</tbody>
+  </table>
+"""
+
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -129,7 +149,7 @@ def render(summary, title=None):
       <tr><td>Pass / warn / fail</td><td class="num">{raw.get('pass', '—')} / {raw.get('warn', '—')} / {raw.get('fail', '—')}</td><td class="num">{repaired.get('pass', '—')} / {repaired.get('warn', '—')} / {repaired.get('fail', '—')}</td></tr>
     </tbody>
   </table>
-{boot_html}
+{boot_html}{hold_html}
   <h2>Issue list</h2>
   <table>
     <thead><tr><th>Issue</th><th class="num">Rows</th></tr></thead>

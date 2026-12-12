@@ -27,6 +27,8 @@ The detector does **not** edit rows one by one. It compares two builds of the sa
 
 With `--bootstrap 500`, a paired engine-cluster bootstrap resamples the 60 engines (not rows) and reports uncertainty: repaired trust 95% CI **64.1–75.2**, usable rows **98–112**, and trust gain positive in **100%** of resamples (95% CI **56.8–73.8**). Rows from one engine are correlated, so the cluster is the engine; the interval is a robustness check, not a causal claim.
 
+With `--holdout 5`, the same swap rule is fitted on four-fifths of the engines and evaluated on the held-out fifth. All **5/5** folds detect the swap; held-out trust gain median **63.4** (range **60.7–73.9**), usable gain **18–21** rows. This checks that the decision rule transfers to unseen engines; it is not a time-based or customer validation.
+
 ## One-row evidence
 
 A useful **success** example is `B-6059 · HPT-03`:
@@ -49,7 +51,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[test]"
 
-cmms-audit data/sample_cmms_export.csv --out out --name sample --lang en --bootstrap 500
+cmms-audit data/sample_cmms_export.csv --out out --name sample --lang en --bootstrap 500 --holdout 5
 pytest -q
 python3 benchmark/scale.py
 ```
@@ -177,7 +179,7 @@ The 1M-row run is a throughput test, not a quality claim: the synthetic file is 
 
 ## What this is / is not
 
-- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, a clear mapping-repair decision, and an optional paired engine-cluster bootstrap for uncertainty; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; a 24-test incremental dbt warehouse layer that reproduces the 106 math-ready rows and survives a repeat build without duplication; and a four-op Dagster job with the same parity gate, a two-retry build, and a daily schedule that a Dagster instance can register and start.
+- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, a clear mapping-repair decision, an optional paired engine-cluster bootstrap for uncertainty, and an engine-grouped holdout check for transfer; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; a 24-test incremental dbt warehouse layer that reproduces the 106 math-ready rows and survives a repeat build without duplication; and a four-op Dagster job with the same parity gate, a two-retry build, and a daily schedule that a Dagster instance can register and start.
 - **Is not:** an LLM, a RAG system, a production SaaS, or evidence of a real customer engagement.
 - **Not claimed:** that every CMMS export has this exact defect, that 1M rows is the customer scale, or that the MCP server is a hosted product. The benchmark only shows the current implementation can process that size on one CPU.
 
@@ -199,9 +201,10 @@ The 1M-row run is a throughput test, not a quality claim: the synthetic file is 
 - `B-6059` as a valid repair example
 - `B-6036` as a mapping example that remains a failure after the global swap
 - the engine-cluster bootstrap CI brackets 69.5 trust / 106 usable, and the HTML report renders it
+- engine-grouped 5-fold holdout keeps folds disjoint and improves held-out trust in 5/5 folds
 
 ```text
-9 passed
+11 passed
 ```
 
 ## Files
@@ -211,7 +214,7 @@ data/sample_cmms_export.csv   # 141-row sample, 2 preamble lines + header
 src/cli.py                    # CLI + summary/output writers
 src/fleet_intel.py            # reader/build/checks/analyze/bootstrap/render
 src/scorecard.py              # read_any(): encoding, separator, header offset
-tests/test_audit.py           # 9 regression tests
+tests/test_audit.py           # 11 regression tests
 benchmark/scale.py            # synthetic scale test + peak RSS
 scripts/run_pipeline.py       # audit -> dbt seed/build -> parity + repeat-build gate
 orchestration/                # four-op Dagster job + retry + startable daily schedule

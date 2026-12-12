@@ -295,6 +295,89 @@ def inversion_rates(rows):
     return round(date_inv, 3), round(tsn_inv, 3), len(both_dates), len(both_tsn)
 
 
+def detect_swap(raw_rows, repaired_rows):
+    """Apply the fixed column-swap decision rule and return (bool, evidence)."""
+    date_inv, tsn_inv, n_dates, n_tsn = inversion_rates(raw_rows)
+    raw_q = quick_metrics(raw_rows)
+    rep_q = quick_metrics(repaired_rows)
+    detected = date_inv >= 0.70 and tsn_inv >= 0.50 and rep_q["trust"] > raw_q["trust"] + 15
+    return detected, {
+        "date_rate": date_inv,
+        "tsn_rate": tsn_inv,
+        "rows_with_dates": n_dates,
+        "rows_with_tsn": n_tsn,
+        "raw_trust": raw_q["trust"],
+        "repaired_trust": rep_q["trust"],
+    }
+
+
+def engine_holdout(df, mapping, folds=5, seed=17):
+    """Engine-grouped holdout check for the swap decision rule.
+
+    The detector is fitted only on the training engines; the repair is then
+    compared with the as-is build on the held-out engines. A fold is positive
+    when held-out trust improves. This tests generalization across engines,
+    not across time, and is not a causal estimate.
+    """
+    if "eng" not in mapping or folds < 2:
+        return None
+    engines = sorted({clean_eng(v) for v in df[mapping["eng"]] if not is_blank(v)})
+    if len(engines) < folds:
+        return None
+
+    rng = random.Random(seed)
+    rng.shuffle(engines)
+    buckets = [set(engines[i::folds]) for i in range(folds)]
+    per_fold = []
+    for i, held in enumerate(buckets):
+        train = df[~df[mapping["eng"]].map(clean_eng).isin(held)]
+        test = df[df[mapping["eng"]].map(clean_eng).isin(held)]
+        if train.empty or test.empty:
+            continue
+        raw_train = build(train, mapping, swap=False)
+        rep_train = build(train, mapping, swap=True)
+        detected, train_evidence = detect_swap(raw_train, rep_train)
+        raw_test = build(test, mapping, swap=False)
+        rep_test = build(test, mapping, swap=True)
+        q_raw = quick_metrics(raw_test)
+        q_used = quick_metrics(rep_test if detected else raw_test)
+        per_fold.append({
+            "fold": i + 1,
+            "test_engines": len(held),
+            "train_rows": len(train),
+            "test_rows": len(test),
+            "detected": detected,
+            "train_date_inversion": train_evidence["date_rate"],
+            "train_tsn_inversion": train_evidence["tsn_rate"],
+            "test_raw_trust": q_raw["trust"],
+            "test_trust": q_used["trust"],
+            "test_raw_usable": q_raw["usable"],
+            "test_usable": q_used["usable"],
+            "trust_gain": round(q_used["trust"] - q_raw["trust"], 1),
+            "usable_gain": q_used["usable"] - q_raw["usable"],
+        })
+
+    if not per_fold:
+        return None
+    trust_gains = [f["trust_gain"] for f in per_fold]
+    usable_gains = [f["usable_gain"] for f in per_fold]
+    return {
+        "method": "engine-grouped k-fold holdout",
+        "folds": len(per_fold),
+        "seed": seed,
+        "detected_folds": sum(1 for f in per_fold if f["detected"]),
+        "positive_trust_folds": sum(1 for f in per_fold if f["trust_gain"] > 0),
+        "positive_usable_folds": sum(1 for f in per_fold if f["usable_gain"] > 0),
+        "trust_gain_median": round(median(trust_gains), 1),
+        "trust_gain_min": min(trust_gains),
+        "trust_gain_max": max(trust_gains),
+        "usable_gain_median": median(usable_gains),
+        "usable_gain_min": min(usable_gains),
+        "usable_gain_max": max(usable_gains),
+        "per_fold": per_fold,
+    }
+
+
 def unique_events(rows):
     events = {}
     for r in rows:
@@ -445,6 +528,9 @@ def render(fv, name):
     if boot:
         tci, uci = boot["repaired_trust_ci95"], boot["repaired_usable_ci95"]
         L.append(f"- Bootstrap（{boot['n_boot']} 次发动机聚类重采样）：可信度 95% CI {tci[0]}–{tci[1]}，可用 {uci[0]}–{uci[1]} 行")
+    hold = fv.get("holdout")
+    if hold:
+        L.append(f"- Holdout（{hold['folds']} 折，按发动机分组）：{hold['detected_folds']}/{hold['folds']} 折检测到互换；测试折 trust 增益中位 {hold['trust_gain_median']}（{hold['trust_gain_min']}–{hold['trust_gain_max']}），可用增益 {hold['usable_gain_min']}–{hold['usable_gain_max']} 行")
     if fv["freshness_days"] is not None:
         stale = fv["freshness_days"] > 180
         L.append(f"- 数据新鲜度：最后一条拆下记录距今天 **{fv['freshness_days']} 天**"
@@ -553,6 +639,9 @@ def render_en(fv, name):
     if boot:
         tci, uci = boot["repaired_trust_ci95"], boot["repaired_usable_ci95"]
         L.append(f"- Bootstrap ({boot['n_boot']} engine-cluster resamples): trust 95% CI {tci[0]}–{tci[1]}; usable {uci[0]}–{uci[1]} rows")
+    hold = fv.get("holdout")
+    if hold:
+        L.append(f"- Holdout ({hold['folds']} engine-grouped folds): {hold['detected_folds']}/{hold['folds']} folds detected the swap; held-out trust gain median {hold['trust_gain_median']} ({hold['trust_gain_min']}–{hold['trust_gain_max']}), usable gain {hold['usable_gain_min']}–{hold['usable_gain_max']} rows")
     if fv["freshness_days"] is not None:
         stale = fv["freshness_days"] > 180
         L.append(f"- Freshness: last removal is **{fv['freshness_days']} days** old" + (" — **ledger is stale**." if stale else "."))

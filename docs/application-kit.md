@@ -4,17 +4,17 @@ Use these blocks in a CV, LinkedIn, cold email or interview. Keep the sample dis
 
 ## One line
 
-Built a Python/pandas audit that found a whole-column date/TSN swap in a 141-row CMMS export, recovering 106 usable rows from 5; shipped as an installable CLI with 9 tests, a TypeScript MCP server with a portable agent skill, a 14-case eval, a 24-test incremental dbt warehouse layer and a 1M-row benchmark.
+Built a Python/pandas audit that found a whole-column date/TSN swap in a 141-row CMMS export, recovering 106 usable rows from 5; shipped as an installable CLI with 11 tests, a TypeScript MCP server with a portable agent skill, a 14-case eval, a 24-test incremental dbt warehouse layer and a 1M-row benchmark.
 
 ## Three lines
 
 - The export looked complete but only 5 of 141 rows were usable for interval math.
 - One global column-pair swap recovered 101 rows: usable 5→106, trust score 4.3→69.5.
-- Packaged as an installable CLI (`cmms-audit`), custom header schema, self-contained HTML report, TypeScript MCP server with a portable agent skill, 14-case tool-contract eval, 24-test incremental dbt-duckdb warehouse layer, 9 tests and CI.
+- Packaged as an installable CLI (`cmms-audit`), custom header schema, self-contained HTML report, TypeScript MCP server with a portable agent skill, 14-case tool-contract eval, 24-test incremental dbt-duckdb warehouse layer, 11 tests and CI.
 
 ## Email / LinkedIn paragraph
 
-One recent project is a CMMS import audit. A maintenance export looked complete, but the removal/install date pair and the TSN/CSN pair had been swapped as whole columns; only 5 of 141 rows were usable. I built a Python/pandas audit that compares the raw and swapped builds, accepts the swap only when inversion rates are high and trust improves, and returns a line-by-line issue list instead of silently cleaning rows. The result was 106 usable rows and a trust score of 69.5/100. It is now an installable CLI with custom header mapping, a self-contained HTML report, 9 regression tests, CI and a 1M-row benchmark. Sample data, anonymized — not a client case.
+One recent project is a CMMS import audit. A maintenance export looked complete, but the removal/install date pair and the TSN/CSN pair had been swapped as whole columns; only 5 of 141 rows were usable. I built a Python/pandas audit that compares the raw and swapped builds, accepts the swap only when inversion rates are high and trust improves, and returns a line-by-line issue list instead of silently cleaning rows. The result was 106 usable rows and a trust score of 69.5/100. It is now an installable CLI with custom header mapping, a self-contained HTML report, 11 regression tests, CI and a 1M-row benchmark. Sample data, anonymized — not a client case.
 
 ## Interview answers
 
@@ -28,10 +28,10 @@ The raw build had 93.9% reversed date pairs and 93.8% negative TSN deltas. After
 `B-6059 · HPT-03`: raw off 2025-03-10, on 2025-03-25, TSN 407.9→498.4 (fail). After the swap: off 2025-03-25, on 2025-03-10, 15 days on wing (pass). `B-6036` is deliberately kept as a counter-example: it looks valid raw but remains one of the 29 failures after the swap.
 
 **How do you know it is not overfit?**
-Nine regression tests cover the 5→106 / 4.3→69.5 result, issue counts, B-6059, B-6036, custom headers and HTML output. A 500-resample paired engine-cluster bootstrap gives repaired trust 64.1–75.2 and usable rows 98–112; the trust gain is positive in 100% of resamples. A separate 24-test incremental dbt layer rebuilds the warehouse view, reproduces the 106 math-ready rows, and stays at 141 rows / 106 usable after a second build. CI runs both on every push. The 1M-row benchmark is a throughput test, not a quality claim.
+The swap rule is fitted on four-fifths of the engines and tested on the held-out fifth: 5/5 folds detect the swap, held-out trust gain median 63.4 (60.7–73.9), usable gain 18–21 rows. A 500-resample paired engine-cluster bootstrap gives repaired trust 64.1–75.2 and usable rows 98–112; the trust gain is positive in 100% of resamples. Eleven regression tests cover the 5→106 / 4.3→69.5 result, issue counts, B-6059, B-6036, custom headers, HTML output and the holdout. A separate 24-test incremental dbt layer rebuilds the warehouse view, reproduces the 106 math-ready rows, and stays at 141 rows / 106 usable after a second build. CI runs both on every push. The 1M-row benchmark is a throughput test, not a quality claim.
 
 **What are the limits?**
-It is a sample, not a client case. It does not write to the source system, does not do sensor-based remaining-life prediction, and `build()` still parses rows in Python; vectorizing that parsing is the next step beyond 1M rows. The bootstrap interval is descriptive, not a causal estimate, and it resamples 60 engines, so it is wide. The audit reports 29 remaining failures rather than pretending the data is clean.
+It is a sample, not a client case. It does not write to the source system, does not do sensor-based remaining-life prediction, and `build()` still parses rows in Python; vectorizing that parsing is the next step beyond 1M rows. The bootstrap interval is descriptive, not a causal estimate, and it resamples 60 engines, so it is wide. The holdout is grouped by engine, not by time or site, so it does not prove future or cross-site transfer. The audit reports 29 remaining failures rather than pretending the data is clean.
 
 ## If the role is AI tooling / MCP
 

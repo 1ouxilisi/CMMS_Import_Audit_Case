@@ -123,3 +123,20 @@ def test_html_report_renders_bootstrap_block():
     html = report_html.render(summary, title="sample")
     assert "Robustness check" in html
     assert "Paired engine-cluster bootstrap" in html
+
+
+def test_engine_grouped_holdout_is_disjoint_and_positive():
+    summary, _, _ = build_summary(DATA, name="sample", holdout=5)
+    hold = summary["holdout"]
+    assert hold["folds"] == 5
+    assert hold["detected_folds"] == 5
+    assert hold["positive_trust_folds"] == 5
+    assert hold["trust_gain_median"] > 50
+    assert sum(f["test_engines"] for f in hold["per_fold"]) == 60
+
+
+def test_html_report_renders_holdout_block():
+    summary, _, _ = build_summary(DATA, name="sample", holdout=5)
+    html = report_html.render(summary, title="sample")
+    assert "Generalization check" in html
+    assert "Engine-grouped" in html
