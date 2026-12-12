@@ -140,3 +140,18 @@ def test_html_report_renders_holdout_block():
     html = report_html.render(summary, title="sample")
     assert "Generalization check" in html
     assert "Engine-grouped" in html
+
+
+def test_repaired_control_is_not_swapped_again():
+    summary, _, _ = build_summary(ROOT / "data" / "repaired_control.csv", name="repaired-control")
+    assert summary["swap_detected"] is False
+    assert summary["trust_score"] == 69.5
+    assert summary["usable"] == 106
+
+
+def test_dirty_no_swap_control_is_rejected():
+    summary, _, _ = build_summary(ROOT / "data" / "no_swap_control.csv", name="dirty-control")
+    assert summary["swap_detected"] is False
+    assert summary["trust_score"] == 59.4
+    assert summary["inversion"]["date_rate"] == 0.173
+    assert summary["inversion"]["tsn_rate"] == 0.194
