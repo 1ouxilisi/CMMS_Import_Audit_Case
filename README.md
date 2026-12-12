@@ -87,6 +87,17 @@ A two-row external-header example is committed at `examples/custom_export.csv`; 
 
 Required canonical fields are `eng`, `pn`, and `off`; `on`, `tsn_*`, `csn_*`, and `note` are used when present. Unknown mappings fail before any report is written.
 
+## Verify every claim in one command
+
+`scripts/verify_claims.py` re-runs the sample with the full 500-resample bootstrap and 5-fold engine holdout, runs both negative controls, and compares 53 values against the numbers used in this README, the case study and the application kit. It reads source data, not cached output.
+
+```bash
+python3 scripts/verify_claims.py
+# VERIFY PASS (53/53 claims)
+```
+
+The `verify` CI job runs the same command. A changed headline number fails the command. The full claim-to-check map is in [docs/verification.md](docs/verification.md).
+
 A generated sample of the self-contained HTML report is at `docs/sample_report.html`.
 
 ## MCP server (TypeScript)
@@ -186,7 +197,7 @@ The 1M-row run is a throughput test, not a quality claim: the synthetic file is 
 
 ## What this is / is not
 
-- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, a clear mapping-repair decision, an optional paired engine-cluster bootstrap for uncertainty, an engine-grouped holdout check for transfer, and two negative controls; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; a 24-test incremental dbt warehouse layer that reproduces the 106 math-ready rows and survives a repeat build without duplication; and a four-op Dagster job with the same parity gate, a two-retry build, and a daily schedule that a Dagster instance can register and start.
+- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, a clear mapping-repair decision, an optional paired engine-cluster bootstrap for uncertainty, an engine-grouped holdout check for transfer, two negative controls, and a one-command verifier for 53 headline values; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; a 24-test incremental dbt warehouse layer that reproduces the 106 math-ready rows and survives a repeat build without duplication; and a four-op Dagster job with the same parity gate, a two-retry build, and a daily schedule that a Dagster instance can register and start.
 - **Is not:** an LLM, a RAG system, a production SaaS, or evidence of a real customer engagement.
 - **Not claimed:** that every CMMS export has this exact defect, that 1M rows is the customer scale, or that the MCP server is a hosted product. The benchmark only shows the current implementation can process that size on one CPU.
 
@@ -227,6 +238,7 @@ benchmark/scale.py            # synthetic scale test + peak RSS
 scripts/run_pipeline.py       # audit -> dbt seed/build -> parity + repeat-build gate
 orchestration/                # four-op Dagster job + retry + startable daily schedule
 benchmark/results.json        # last benchmark output
+scripts/verify_claims.py      # one-command check of every headline number
 mcp-server/                   # TypeScript MCP server + smoke test
 skills/cmms-import-audit/     # portable agent skill + install notes
 dbt/                          # 24-test incremental dbt-duckdb warehouse layer + lineage
