@@ -1,0 +1,121 @@
+{
+  "generated_at": "2026-12-12T03:58:29.347Z",
+  "sample": "data/sample_cmms_export.csv",
+  "note": "Deterministic tool-contract eval. No model is called. The no-tool arm is a zero-information control, not an LLM baseline.",
+  "metrics": {
+    "cases": 14,
+    "tool_calls": 3,
+    "tool_passed": 14,
+    "tool_accuracy": 1,
+    "tool_latency_ms": 1354,
+    "control_passed": 0,
+    "control_accuracy": 0,
+    "explanation_verdict": "Global column-pair swap detected. Use repaired_rows.csv for interval math; keep issues.csv for row-level exceptions."
+  },
+  "cases": [
+    {
+      "id": "rows",
+      "question": "How many rows are in the sample export?",
+      "expected": 141,
+      "actual": 141,
+      "pass": true
+    },
+    {
+      "id": "unique_events",
+      "question": "How many unique events are in the sample?",
+      "expected": 117,
+      "actual": 117,
+      "pass": true
+    },
+    {
+      "id": "raw_usable",
+      "question": "How many rows are usable for interval math before repair?",
+      "expected": 5,
+      "actual": 5,
+      "pass": true
+    },
+    {
+      "id": "repaired_usable",
+      "question": "How many rows are usable after the mapping repair?",
+      "expected": 106,
+      "actual": 106,
+      "pass": true
+    },
+    {
+      "id": "raw_trust",
+      "question": "What is the raw trust score?",
+      "expected": 4.3,
+      "actual": 4.3,
+      "pass": true
+    },
+    {
+      "id": "repaired_trust",
+      "question": "What is the trust score after repair?",
+      "expected": 69.5,
+      "actual": 69.5,
+      "pass": true
+    },
+    {
+      "id": "swap_detected",
+      "question": "Does the audit detect a whole-column pair swap?",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "top_issue",
+      "question": "Which issue type has the highest count after repair, and how many?",
+      "expected": {
+        "type": "性能参数缺失",
+        "count": 42
+      },
+      "actual": {
+        "type": "性能参数缺失",
+        "count": 42
+      },
+      "pass": true
+    },
+    {
+      "id": "b6059_raw_off",
+      "question": "What is the raw off date for B-6059 / HPT-03?",
+      "expected": "2025-03-10",
+      "actual": "2025-03-10",
+      "pass": true
+    },
+    {
+      "id": "b6059_days",
+      "question": "How many days on wing does B-6059 have after the swap?",
+      "expected": 15,
+      "actual": 15,
+      "pass": true
+    },
+    {
+      "id": "b6059_level",
+      "question": "What is the repaired row level for B-6059?",
+      "expected": "pass",
+      "actual": "pass",
+      "pass": true
+    },
+    {
+      "id": "b6036_after_swap",
+      "question": "What is the row level for B-6036 after the global swap?",
+      "expected": "fail",
+      "actual": "fail",
+      "pass": true
+    },
+    {
+      "id": "interval_artifact",
+      "question": "Which output file should be used for interval math?",
+      "expected": "repaired_rows.csv",
+      "actual": "repaired_rows.csv",
+      "pass": true
+    },
+    {
+      "id": "disclaimer",
+      "question": "Is this a client case?",
+      "expected": "SAMPLE / anonymized / not a client case",
+      "actual": "SAMPLE / anonymized / not a client case",
+      "pass": true
+    }
+  ]
+}

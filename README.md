@@ -80,13 +80,14 @@ A generated sample of the self-contained HTML report is at `docs/sample_report.h
 
 ## MCP server (TypeScript)
 
-`mcp-server/` wraps the Python audit as a stdio MCP server for agent clients. It exposes `audit_cmms_export`, `explain_audit_summary`, and `explain_b6059`, with explicit JSON schemas and an end-to-end smoke test.
+`mcp-server/` wraps the Python audit as a stdio MCP server for agent clients. It exposes `audit_cmms_export`, `explain_audit_summary`, and `explain_b6059`, with explicit JSON schemas, an end-to-end smoke test, and a 14-case tool-contract eval.
 
 ```bash
 cd mcp-server
 npm ci
 npm run build
 npm run smoke
+npm run eval
 ```
 
 See [mcp-server/README.md](mcp-server/README.md) for client configuration and limits. The server is a sample integration, not a hosted service.

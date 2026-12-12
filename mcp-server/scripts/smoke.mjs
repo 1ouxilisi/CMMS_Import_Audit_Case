@@ -66,6 +66,7 @@ const evidenceText =
 const b6059 = JSON.parse(evidenceText);
 assert.equal(b6059.row, "B-6059 · HPT-03");
 assert.equal(b6059.repaired.days_on_wing, 15);
+assert.equal(b6059.counter_example.after_swap, "fail");
 
 const missing = await client.callTool({
   name: "audit_cmms_export",

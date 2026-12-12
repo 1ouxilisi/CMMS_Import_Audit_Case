@@ -39,6 +39,7 @@ const EVIDENCE_B6059 = {
     "The raw row looks like a backwards interval; swapping both column pairs makes it a valid 15-day event. This proves the whole-column mapping fix on one row, while the audit still reports 29 remaining failures.",
   counter_example: {
     row: "B-6036 · HPT-05",
+    after_swap: "fail",
     note: "Raw looks plausible, but after the global swap it becomes a remaining failure. A mapping fix is not a row-by-row success guarantee.",
   },
 };

@@ -13,6 +13,7 @@ The underlying audit is deliberately deterministic Python. This server shows the
 - stdio transport and process lifecycle
 - subprocess error handling and output validation
 - a domain-specific explanation tool (`B-6059`) that keeps the agent from inventing evidence
+- a deterministic 14-case eval harness with a zero-information control
 
 It does **not** call an LLM. The model supplies the reasoning; the tools supply reproducible facts.
 
@@ -52,9 +53,12 @@ cd mcp-server
 npm ci
 npm run build
 npm run smoke
+npm run eval
 ```
 
 `npm run smoke` starts the server over stdio, lists the three tools, audits the 141-row sample, checks `106` usable rows and trust `69.5`, and verifies the `B-6059` evidence row. It should print `"ok": true`.
+
+`npm run eval` runs the 14-case tool-contract eval: `14/14` tool, `0/14` zero-information control, 3 tool calls. It is a contract eval, not a model-quality benchmark. See [`evals/README.md`](evals/README.md).
 
 ## Connect from an MCP client
 
@@ -107,6 +111,17 @@ Optional environment variables:
 }
 ```
 
+## Eval harness
+
+`evals/cases.json` defines 14 questions with expected answers. `evals/run.mjs` starts the server, calls the three tools, scores exact matches, and writes `evals/results.json`. The zero-information control returns `null` for every case, so a healthy run must be `14/14` tool and `0/14` control.
+
+```text
+tool: 14/14 (100.0%) | 3 tool calls | ~1.4–2.1 s
+no-tool control: 0/14 (0.0%)
+```
+
+This is a deterministic tool-contract eval. It does not measure an LLM's reasoning, tool selection, variance, or cost. For a model-level eval, keep the cases and swap in a model adapter that must use the same tools; compare task success, tool-call count, latency, and cost against a no-tool baseline.
+
 ## Limits
 
 - Local files only; no network calls.
@@ -119,6 +134,9 @@ Optional environment variables:
 ```text
 src/index.ts          # server, tools, subprocess bridge
 scripts/smoke.mjs     # stdio end-to-end test
+evals/cases.json      # 14 tool-contract cases
+evals/run.mjs         # deterministic eval runner
+evals/results.json    # latest eval report
 package.json          # dependencies and scripts
 tsconfig.json         # TypeScript build
 ```

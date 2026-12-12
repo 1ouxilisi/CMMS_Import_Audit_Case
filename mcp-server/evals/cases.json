@@ -1,0 +1,86 @@
+[
+  {
+    "id": "rows",
+    "question": "How many rows are in the sample export?",
+    "answer_path": "summary.rows",
+    "expected": 141
+  },
+  {
+    "id": "unique_events",
+    "question": "How many unique events are in the sample?",
+    "answer_path": "summary.unique_events",
+    "expected": 117
+  },
+  {
+    "id": "raw_usable",
+    "question": "How many rows are usable for interval math before repair?",
+    "answer_path": "summary.raw_usable",
+    "expected": 5
+  },
+  {
+    "id": "repaired_usable",
+    "question": "How many rows are usable after the mapping repair?",
+    "answer_path": "summary.repaired_usable",
+    "expected": 106
+  },
+  {
+    "id": "raw_trust",
+    "question": "What is the raw trust score?",
+    "answer_path": "summary.raw_trust",
+    "expected": 4.3
+  },
+  {
+    "id": "repaired_trust",
+    "question": "What is the trust score after repair?",
+    "answer_path": "summary.repaired_trust",
+    "expected": 69.5
+  },
+  {
+    "id": "swap_detected",
+    "question": "Does the audit detect a whole-column pair swap?",
+    "answer_path": "summary.swap_detected",
+    "expected": true
+  },
+  {
+    "id": "top_issue",
+    "question": "Which issue type has the highest count after repair, and how many?",
+    "answer_path": "summary.top_issue",
+    "expected": { "type": "性能参数缺失", "count": 42 }
+  },
+  {
+    "id": "b6059_raw_off",
+    "question": "What is the raw off date for B-6059 / HPT-03?",
+    "answer_path": "evidence.raw_off",
+    "expected": "2025-03-10"
+  },
+  {
+    "id": "b6059_days",
+    "question": "How many days on wing does B-6059 have after the swap?",
+    "answer_path": "evidence.repaired_days",
+    "expected": 15
+  },
+  {
+    "id": "b6059_level",
+    "question": "What is the repaired row level for B-6059?",
+    "answer_path": "evidence.repaired_level",
+    "expected": "pass"
+  },
+  {
+    "id": "b6036_after_swap",
+    "question": "What is the row level for B-6036 after the global swap?",
+    "answer_path": "evidence.b6036_after_swap",
+    "expected": "fail"
+  },
+  {
+    "id": "interval_artifact",
+    "question": "Which output file should be used for interval math?",
+    "answer_path": "artifact_for_intervals",
+    "expected": "repaired_rows.csv"
+  },
+  {
+    "id": "disclaimer",
+    "question": "Is this a client case?",
+    "answer_path": "disclaimer",
+    "expected": "SAMPLE / anonymized / not a client case"
+  }
+]

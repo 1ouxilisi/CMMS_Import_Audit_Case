@@ -37,8 +37,9 @@ It is a sample, not a client case. It does not write to the source system, does 
 
 - Added a TypeScript MCP server (`mcp-server/`) on `@modelcontextprotocol/sdk` with three tools: `audit_cmms_export`, `explain_audit_summary`, `explain_b6059`.
 - The server wraps the deterministic Python audit over stdio; it does not call an LLM and does not let the model invent row-level evidence.
+- Added a 14-case tool-contract eval with a zero-information control: `14/14` tool, `0/14` control, 3 tool calls, ~1.4–2.1 s including Python startup. It is explicitly a contract eval, not a model-quality benchmark.
 - End-to-end smoke test starts the server, lists tools, audits the 141-row sample, asserts `106` usable rows / trust `69.5`, and checks the `B-6059` row.
-- This is the part that maps to AI-tool / MCP roles: tool schemas, subprocess boundary, error handling, and a domain-specific explanation tool.
+- This is the part that maps to AI-tool / MCP roles: tool schemas, subprocess boundary, error handling, a domain-specific explanation tool, and an eval gate.
 
 ## Do not say
 
