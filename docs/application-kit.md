@@ -4,13 +4,13 @@ Use these blocks in a CV, LinkedIn, cold email or interview. Keep the sample dis
 
 ## One line
 
-Built a Python/pandas audit that found a whole-column date/TSN swap in a 141-row CMMS export, recovering 106 usable rows from 5; shipped as an installable CLI with 7 tests and a 141k-row benchmark.
+Built a Python/pandas audit that found a whole-column date/TSN swap in a 141-row CMMS export, recovering 106 usable rows from 5; shipped as an installable CLI with 7 tests, a TypeScript MCP server, a 14-case eval and a 141k-row benchmark.
 
 ## Three lines
 
 - The export looked complete but only 5 of 141 rows were usable for interval math.
 - One global column-pair swap recovered 101 rows: usable 5→106, trust score 4.3→69.5.
-- Packaged as an installable CLI (`cmms-audit`), custom header schema, self-contained HTML report, 7 tests and CI.
+- Packaged as an installable CLI (`cmms-audit`), custom header schema, self-contained HTML report, TypeScript MCP server, 14-case tool-contract eval, 7 tests and CI.
 
 ## Email / LinkedIn paragraph
 
@@ -53,3 +53,4 @@ It is a sample, not a client case. It does not write to the source system, does 
 - Repo: https://github.com/1ouxilisi/CMMS_Import_Audit_Case
 - Sample report: https://1ouxilisi.github.io/CMMS_Import_Audit_Case/sample_report.html
 - MCP server: https://github.com/1ouxilisi/CMMS_Import_Audit_Case/tree/main/mcp-server
+- CV: https://1ouxilisi.github.io/CMMS_Import_Audit_Case/Hongxin_Zhang_CV.pdf
