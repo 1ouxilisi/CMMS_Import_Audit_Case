@@ -87,7 +87,7 @@ Do not quote a savings percentage from a dirty export. The sample case is a 141-
 - `B-6059 · HPT-03` is the canonical pass: raw off `2025-03-10`, on `2025-03-25`, TSN `407.9 → 498.4`; after the global swap, off `2025-03-25`, on `2025-03-10`, TSN `498.4 → 407.9`, 15 days on wing, pass.
 - `B-6036 · HPT-05` is a counter-example, not a success case: it looks valid raw but remains one of the 29 failures after the swap.
 - The 106 math-ready rows are a warehouse gate, not a 69.5 trust score. Both numbers come from the same repaired build.
-- Downstream, a 24-test dbt-duckdb layer reproduces the 106 math-ready rows; `dbt build` is `PASS=31` because it also includes 6 models and 1 seed.
+- Downstream, a 24-test incremental dbt-duckdb layer reproduces the 106 math-ready rows; `dbt build` is `PASS=31` because it also includes 6 models and 1 seed. A second build must keep 141 rows / 106 usable (idempotency).
 
 ## Safety and limits
 

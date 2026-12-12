@@ -31,7 +31,7 @@ The Python audit owns detection, repair, trust scoring, and the full issue taxon
 |---|---|---|
 | `stg_cmms_events` | staging | Casts dates and numerics, trims IDs, recalculates `days_on_wing`, builds an exact `event_key`. Keeps rows with missing dates visible. |
 | `int_event_quality` | intermediate | Flags negative intervals, TSN/CSN inversion, missing critical fields, missing TSN/CSN, and exact-key duplicates. |
-| `fct_engine_intervals` | mart | Event-level fact with `is_interval_math_ready`. The flag excludes missing critical fields, negative intervals, TSN/CSN inversion, and exact-key duplicates. |
+| `fct_engine_intervals` | incremental mart | Event-level fact with `event_uid` as the unique key and `is_interval_math_ready`. The flag excludes missing critical fields, negative intervals, TSN/CSN inversion, and exact-key duplicates. |
 | `dim_engines` | mart | One row per engine: event count, part count, date range, average days, audit-level breakdown. |
 | `mart_audit_summary` | mart | Pass / warn / fail distribution. |
 | `mart_quality_issues` | mart | Three interval-level checks the warehouse must preserve: negative interval, TSN inverted, CSN inverted. |
@@ -47,14 +47,20 @@ dbt build --profiles-dir .
 dbt docs generate --profiles-dir .
 ```
 
-`profiles.yml` uses DuckDB at `data/cmms.duckdb`; override with `DBT_DUCKDB_PATH` if needed. No cloud credentials are required.
+`profiles.yml` uses DuckDB at `data/cmms.duckdb`; override with `DBT_DUCKDB_PATH` if needed. No cloud credentials are required. If you already have a DuckDB file from a pre-incremental version, run `dbt build --full-refresh` once so `fct_engine_intervals` gets the new `event_uid` column.
+
+## Incremental behavior
+
+`fct_engine_intervals` is incremental with `unique_key='event_uid'` and `delete+insert`. `event_uid` is a deterministic MD5 over the business columns plus `duplicate_rank`, so the 21 duplicate source rows still produce 141 distinct fact rows. On an incremental run, the model reprocesses the last 7 days of `off_date` and leaves older rows in place.
+
+This is deliberately a small watermark, not a CDC claim: it assumes append-only shop-visit snapshots and does not detect late edits to old rows. A production source would need an `updated_at` watermark or a merge key from the source system.
 
 ## What passed
 
-`dbt build` on 2026-12-12:
+`dbt build` on 2026-12-12, run twice against the same DuckDB database:
 
-- `PASS=31` = 24 data tests + 6 models + 1 seed; `WARN=0 ERROR=0 SKIP=0`
-- 141 rows, 60 engines, 7 part positions
+- `PASS=31` = 24 data tests + 6 models + 1 seed; `WARN=0 ERROR=0 SKIP=0` on both builds
+- 141 rows, 141 distinct `event_uid`, 60 engines, 7 part positions
 - `is_interval_math_ready = 106` — the same usable count as the Python audit
 - audit levels: `pass 77 / warn 35 / fail 29`
 - interval flags: `negative 5 / TSN inverted 8 / CSN inverted 5`
@@ -84,12 +90,12 @@ The 106 match is the point: dbt can reproduce the warehouse-level usable count w
 ## What this does not prove
 
 - It is **dbt-duckdb**, not dbt-Snowflake. The model SQL is portable, but warehouse-specific performance, clustering, and permissions are not tested.
-- No Airflow/Dagster orchestration, incremental models, or snapshots yet.
+- No Airflow/Dagster orchestration or snapshots yet. The incremental fact uses a 7-day `off_date` lookback, not a full CDC/merge strategy.
 - The seed is the audit output, not a live source-system extract. The Python audit is still the system of record for detection.
 - The 106 count is a warehouse gate, not the audit’s 69.5 trust score. Trust scoring stays in Python.
 
 ## Next
 
-1. Add an incremental `fct_engine_intervals` model with a watermark on `off_date`.
-2. Add a Snowflake profile skeleton (no credentials) and a `dbt build --target snowflake` CI job behind a secret.
-3. Wrap `dbt build` in an Airflow DAG with a failure callback.
+1. Add a Snowflake profile skeleton (no credentials) and a `dbt build --target snowflake` CI job behind a secret.
+2. Wrap `dbt build` in an Airflow/Dagster job with a failure callback.
+3. Add a source `updated_at` column and replace the 7-day lookback with a proper merge watermark.

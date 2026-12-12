@@ -2,8 +2,10 @@ version: 2
 
 models:
   - name: fct_engine_intervals
-    description: "Event-level quality flags plus a strict interval-math-ready flag. event_key is null when a source date is missing."
+    description: "Incremental event-level fact with a deterministic event_uid, quality flags, and a strict interval-math-ready flag. The 7-day off_date lookback keeps repeat builds idempotent."
     columns:
+      - name: event_uid
+        description: "MD5 of the business columns plus duplicate_rank; unique across the 141-row sample."
       - name: event_key
         description: "Null on rows with a missing date; those rows are flagged, not dropped."
 

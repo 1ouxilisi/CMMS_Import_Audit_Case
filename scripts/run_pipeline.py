@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Run the CMMS audit -> dbt seed -> dbt build -> parity gate pipeline.
 
-This is an integration smoke, not an orchestrator. It proves the Python audit
+This is an integration gate, not an orchestrator. It proves the Python audit
 output can drive the dbt warehouse layer and that both layers agree on the
-usable-row gate.
+usable-row gate. With --repeat 2 it also proves the incremental fact is
+idempotent: the second build must not duplicate or drop rows.
 
 Local run:
-    DBT_BIN=/path/to/dbt DBT_PYTHON=/path/to/python python3 scripts/run_pipeline.py
+    DBT_BIN=/path/to/dbt DBT_PYTHON=/path/to/python python3 scripts/run_pipeline.py --repeat 2
 
 CI runs it after installing the root package and dbt/requirements.txt.
 """
@@ -96,6 +97,9 @@ import sys
 
 con = duckdb.connect(sys.argv[1], read_only=True)
 total = con.execute("select count(*) from fct_engine_intervals").fetchone()[0]
+unique_uids = con.execute(
+    "select count(distinct event_uid) from fct_engine_intervals"
+).fetchone()[0]
 math_ready = con.execute(
     "select count(*) from fct_engine_intervals where is_interval_math_ready"
 ).fetchone()[0]
@@ -109,6 +113,7 @@ b6036 = con.execute(
 ).fetchone()
 print(json.dumps({
     "total": total,
+    "unique_uids": unique_uids,
     "math_ready": math_ready,
     "b6059": {"days": b6059[0], "ready": bool(b6059[1])} if b6059 else None,
     "b6036": {"days": b6036[0], "ready": bool(b6036[1])} if b6036 else None,
@@ -128,7 +133,16 @@ print(json.dumps({
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--keep", action="store_true", help="keep the existing out/pipeline directory")
+    parser.add_argument(
+        "--repeat",
+        type=int,
+        default=1,
+        metavar="N",
+        help="run dbt build N times and assert the incremental result is idempotent",
+    )
     args = parser.parse_args()
+    if args.repeat < 1:
+        fail("--repeat must be at least 1")
 
     if not SAMPLE.exists():
         fail(f"sample not found: {SAMPLE}")
@@ -190,16 +204,22 @@ def main() -> int:
     checks = {
         "audit_rows": summary["rows"],
         "dbt_rows": warehouse["total"],
+        "dbt_unique_uids": warehouse["unique_uids"],
         "audit_usable": summary["usable"],
         "dbt_math_ready": warehouse["math_ready"],
         "swap_detected": summary["swap_detected"],
         "b6059": warehouse["b6059"],
         "b6036": warehouse["b6036"],
+        "repeat_builds": args.repeat,
     }
 
     failures: list[str] = []
     if warehouse["total"] != summary["rows"]:
         failures.append(f"row count mismatch: audit {summary['rows']} vs dbt {warehouse['total']}")
+    if warehouse["unique_uids"] != warehouse["total"]:
+        failures.append(
+            f"event_uid is not unique: {warehouse['unique_uids']} distinct for {warehouse['total']} rows"
+        )
     if warehouse["math_ready"] != summary["usable"]:
         failures.append(
             f"usable mismatch: audit {summary['usable']} vs dbt {warehouse['math_ready']}"
@@ -211,6 +231,25 @@ def main() -> int:
     if not warehouse["b6036"] or warehouse["b6036"]["ready"]:
         failures.append(f"B-6036 counter-example mismatch: {warehouse['b6036']}")
 
+    second = None
+    if args.repeat > 1:
+        for build_no in range(2, args.repeat + 1):
+            run(
+                [dbt_bin, "build", "--profiles-dir", ".", "--no-use-colors"],
+                DBT_DIR,
+                dbt_env,
+                f"dbt build (repeat {build_no})",
+            )
+            second = query_duckdb(db_path, dbt_python)
+            for key in ("total", "unique_uids", "math_ready", "b6059", "b6036"):
+                if second[key] != warehouse[key]:
+                    failures.append(
+                        f"repeat build changed {key}: first={warehouse[key]} second={second[key]}"
+                    )
+            print(f"[repeat] rows={second['total']} unique_uids={second['unique_uids']} "
+                  f"math_ready={second['math_ready']}")
+
+    checks["second_pass"] = second
     result = {
         "ok": not failures,
         "checks": checks,
@@ -224,17 +263,21 @@ def main() -> int:
     print("\n=== pipeline parity ===")
     print(f"audit rows         {summary['rows']}")
     print(f"dbt rows           {warehouse['total']}")
+    print(f"dbt unique uids    {warehouse['unique_uids']}")
     print(f"audit usable       {summary['usable']}")
     print(f"dbt math-ready     {warehouse['math_ready']}")
     print(f"B-6059             {warehouse['b6059']}")
     print(f"B-6036             {warehouse['b6036']}")
+    if second:
+        print(f"repeat {args.repeat} rows   {second['total']}")
+        print(f"repeat {args.repeat} usable {second['math_ready']}")
 
     if failures:
         for failure in failures:
             print(f"FAIL  {failure}", file=sys.stderr)
         return 1
 
-    print("\nPIPELINE PASS: audit -> seed -> dbt build -> parity gate")
+    print(f"\nPIPELINE PASS: audit -> seed -> dbt build -> parity gate (repeat={args.repeat})")
     return 0
 
 

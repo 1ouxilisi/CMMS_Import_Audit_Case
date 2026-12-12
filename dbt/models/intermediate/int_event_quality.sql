@@ -20,13 +20,24 @@ flagged as (
             or e.off_date is null
             or e.on_date is null as is_missing_critical,
         e.tsn_off is null or e.tsn_on is null as is_missing_tsn,
-        e.csn_off is null or e.csn_on is null as is_missing_csn,
-        row_number() over (
-            partition by e.event_key
-            order by e.off_date, e.on_date
-        ) > 1 as is_duplicate_key
+        e.csn_off is null or e.csn_on is null as is_missing_csn
     from events e
+
+),
+
+ranked as (
+
+    select
+        *,
+        row_number() over (
+            partition by event_key
+            order by off_date, on_date
+        ) as duplicate_rank
+    from flagged
 
 )
 
-select * from flagged
+select
+    *,
+    duplicate_rank > 1 as is_duplicate_key
+from ranked

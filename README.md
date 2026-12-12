@@ -117,21 +117,21 @@ dbt build --profiles-dir .
 dbt docs generate --profiles-dir .
 ```
 
-Result: `PASS=31` (24 data tests + 6 models + 1 seed), `WARN=0 ERROR=0`; 141 rows, 60 engines, 7 part positions, 106 math-ready. This is dbt-duckdb, not a Snowflake production deployment; the model SQL is portable, but warehouse-specific performance and permissions are not tested. See [dbt/README.md](dbt/README.md) for model and test details.
+Result: `PASS=31` (24 data tests + 6 models + 1 seed), `WARN=0 ERROR=0`; 141 rows, 60 engines, 7 part positions, 106 math-ready. `fct_engine_intervals` is incremental (unique `event_uid`, 7-day `off_date` lookback); run `dbt build --full-refresh` once if you are upgrading an existing DuckDB file from an older version. This is dbt-duckdb, not a Snowflake production deployment; the model SQL is portable, but warehouse-specific performance and permissions are not tested. See [dbt/README.md](dbt/README.md) for model and test details.
 
 ![dbt lineage](dbt/docs/lineage.png)
 
 ## End-to-end pipeline
 
-`scripts/run_pipeline.py` runs the full handoff: Python audit → seed conversion → `dbt seed` → `dbt build` → parity gate. It fails if the audit and the warehouse disagree on row count, usable rows, the swap decision, or the B-6059 / B-6036 evidence rows, and writes `out/pipeline/pipeline_result.json`.
+`scripts/run_pipeline.py` runs the full handoff: Python audit → seed conversion → `dbt seed` → `dbt build` → parity gate, then optionally repeats `dbt build` to prove the incremental fact is idempotent. It fails if the audit and the warehouse disagree on row count, unique event IDs, usable rows, the swap decision, or the B-6059 / B-6036 evidence rows, and writes `out/pipeline/pipeline_result.json`.
 
 ```bash
 pip install -e ".[test]"
 pip install -r dbt/requirements.txt
-python3 scripts/run_pipeline.py
+python3 scripts/run_pipeline.py --repeat 2
 ```
 
-The CI `pipeline` job runs the same command. This is an integration smoke, not an orchestrator: it proves the Python output can drive the dbt layer and that both gates agree. Airflow/Dagster and incremental models are still future work.
+The CI `pipeline` job runs the same command. This is an integration gate, not an orchestrator: it proves the Python output can drive the dbt layer, that both gates agree, and that a second incremental build does not duplicate or drop rows. `fct_engine_intervals` is a real incremental model (`event_uid` unique key, 7-day `off_date` lookback); Airflow/Dagster and snapshots are still future work.
 
 ## Architecture
 
@@ -163,7 +163,7 @@ The 141k-row run is a throughput test, not a quality claim: the synthetic file i
 
 ## What this is / is not
 
-- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, and a clear mapping-repair decision; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; and a 24-test dbt warehouse layer that reproduces the 106 math-ready rows.
+- **Is:** a rule-based data-quality pipeline with a reproducible sample, row-level issue log, and a clear mapping-repair decision; a TypeScript MCP adapter that exposes the audit to agent clients; a portable agent skill with a CI validator; and a 24-test incremental dbt warehouse layer that reproduces the 106 math-ready rows and survives a repeat build without duplication.
 - **Is not:** an LLM, a RAG system, a production SaaS, or evidence of a real customer engagement.
 - **Not claimed:** that every CMMS export has this exact defect, that 141k rows is the customer scale, or that the MCP server is a hosted product. The benchmark only shows the current implementation can process that size on one CPU.
 
@@ -172,7 +172,7 @@ The 141k-row run is a throughput test, not a quality claim: the synthetic file i
 1. Vectorize `build()` and benchmark 1M rows; add chunked XLSX ingestion.
 2. Add a confidence interval around the repair decision (bootstrap over rows) instead of a single trust delta.
 3. Add an optional LLM layer that turns the issue list into a cited natural-language summary, with a small eval set and a rule-based baseline. The deterministic checks stay authoritative.
-4. Wrap `scripts/run_pipeline.py` in Airflow/Dagster and add incremental models; the current script is an integration smoke, not an orchestrator.
+4. Wrap `scripts/run_pipeline.py` in Airflow/Dagster; the current script is a deterministic integration gate, not an orchestrator.
 5. Test on one real, anonymized export with a written data-processing agreement.
 
 ## Tests
@@ -198,11 +198,11 @@ src/fleet_intel.py            # reader/build/checks/analyze/render
 src/scorecard.py              # read_any(): encoding, separator, header offset
 tests/test_audit.py           # 7 regression tests
 benchmark/scale.py            # synthetic scale test + peak RSS
-scripts/run_pipeline.py       # audit -> dbt seed/build -> parity gate
+scripts/run_pipeline.py       # audit -> dbt seed/build -> parity + repeat-build gate
 benchmark/results.json        # last benchmark output
 mcp-server/                   # TypeScript MCP server + smoke test
 skills/cmms-import-audit/     # portable agent skill + install notes
-dbt/                          # 24-test dbt-duckdb warehouse layer + lineage
+dbt/                          # 24-test incremental dbt-duckdb warehouse layer + lineage
 docs/CMMS_Import_Audit_Case_Study.pdf  # one-page case study
 ```
 
