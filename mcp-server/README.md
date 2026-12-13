@@ -80,7 +80,7 @@ Build first, then point the client at the compiled entry point. Use an absolute 
 }
 ```
 
-The server resolves the Python CLI at `../src/cli.py` relative to `dist/`, so it works from a checkout without installing the Python package. If you move `dist/` elsewhere, set `CMMS_AUDIT_CLI` to the absolute path of `src/cli.py`, or install the Python package and let the server fall back to `python3 -m cli`.
+The server resolves the Python CLI at `../src/cli.py` relative to `dist/`, so it works from a checkout without installing the Python package. If you move `dist/` elsewhere, set `CMMS_AUDIT_CLI` to the absolute path of `src/cli.py`, or install the Python package and let the server fall back to `python3 -m cmms_audit.cli`.
 
 Optional environment variables:
 

@@ -96,7 +96,7 @@ pytest -q
 python3 benchmark/scale.py
 ```
 
-The legacy entry point still works: `python3 src/cli.py ...`.
+The checkout-only compatibility wrapper still works: `python3 src/cli.py ...`; the installed command is `cmms-audit`.
 
 Outputs in `out/`:
 
@@ -263,9 +263,11 @@ The 1M-row run is a throughput test, not a quality claim: the synthetic file is 
 
 ```text
 data/sample_cmms_export.csv   # 141-row sample, 2 preamble lines + header
-src/cli.py                    # CLI + summary/output writers
-src/fleet_intel.py            # reader/build/checks/analyze/bootstrap/render
-src/scorecard.py              # read_any(): encoding, separator, header offset
+src/cli.py                    # checkout-only compatibility wrapper
+src/cmms_audit/cli.py         # CLI + summary/output writers
+src/cmms_audit/fleet_intel.py # reader/build/checks/analyze/bootstrap/render
+src/cmms_audit/scorecard.py   # read_any(): encoding, separator, header offset
+src/cmms_audit/report_html.py # self-contained HTML report
 tests/test_audit.py           # 13 regression tests
 benchmark/scale.py            # synthetic scale test + peak RSS
 scripts/run_pipeline.py       # audit -> dbt seed/build -> parity + repeat-build gate

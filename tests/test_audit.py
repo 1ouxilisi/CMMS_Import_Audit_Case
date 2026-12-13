@@ -6,10 +6,10 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-import fleet_intel as fi  # noqa: E402
-import report_html  # noqa: E402
-from src.cli import build_summary  # noqa: E402
-from scorecard import read_any  # noqa: E402
+from cmms_audit import fleet_intel as fi  # noqa: E402
+from cmms_audit import report_html  # noqa: E402
+from cmms_audit.cli import build_summary  # noqa: E402
+from cmms_audit.scorecard import read_any  # noqa: E402
 
 DATA = ROOT / "data" / "sample_cmms_export.csv"
 

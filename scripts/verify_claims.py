@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from cli import build_summary  # noqa: E402
-import fleet_intel as fi  # noqa: E402
+from cmms_audit.cli import build_summary  # noqa: E402
+from cmms_audit import fleet_intel as fi  # noqa: E402
 
 
 CHECKS: list[tuple[str, object, object, bool]] = []

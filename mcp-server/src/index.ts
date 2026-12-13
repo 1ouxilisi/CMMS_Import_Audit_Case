@@ -92,7 +92,7 @@ async function runAudit(input: AuditInput) {
   if (await exists(DEFAULT_CLI)) {
     args.push(DEFAULT_CLI);
   } else {
-    args.push("-m", "cli");
+    args.push("-m", "cmms_audit.cli");
   }
 
   args.push(file, "--out", outDir, "--lang", input.lang ?? "en", "--name", name);

@@ -3,8 +3,8 @@
 """机队拆换台账 · 智能体检与拆换窗口。
 
 用法：
-    python3 src/fleet_intel.py data/sample_cmms_export.csv --out out --name sample
-    python3 src/fleet_intel.py data/sample_cmms_export.csv --lang en
+    python3 -m cmms_audit.fleet_intel data/sample_cmms_export.csv --out out --name sample
+    python3 -m cmms_audit.fleet_intel data/sample_cmms_export.csv --lang en
 
 四层：
     1 数据智能：字段映射、日期/数值解析、列级互换识别、逐行体检
@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from scorecard import read_any
+from .scorecard import read_any
 
 ALIASES = {
     "eng": ["发动机号", "发动机", "发动机序号", "eng", "engine", "esn", "机号"],

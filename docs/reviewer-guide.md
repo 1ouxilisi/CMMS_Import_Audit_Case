@@ -46,7 +46,7 @@ Then open `out/issues.csv` and look for:
 
 | Claim | Where to look |
 |---|---|
-| Installable CLI + custom headers | `src/cli.py`, `examples/custom_export.csv` |
+| Installable CLI + custom headers | `src/cmms_audit/cli.py`, `examples/custom_export.csv` |
 | Regression tests | `tests/`, `pytest -q` |
 | MCP server + 14-case eval | `mcp-server/`, `npm run eval` |
 | Agent skill | `skills/cmms-import-audit/SKILL.md`, `npm run skill:check` |
