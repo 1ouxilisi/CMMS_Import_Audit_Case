@@ -13,3 +13,5 @@ prune orchestration
 prune skills
 global-exclude *.pyc *.pyo
 global-exclude __pycache__/*
+
+prune src/cmms_import_audit.egg-info

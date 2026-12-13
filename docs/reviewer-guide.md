@@ -53,7 +53,7 @@ Then open `out/issues.csv` and look for:
 | dbt warehouse + 24 SQL tests | `dbt/`, `python3 scripts/run_pipeline.py` |
 | Orchestration | `orchestration/dagster_job.py` |
 | Scale benchmark | `benchmark/scale.py` |
-| CI | `.github/workflows/tests.yml` — six jobs |
+| CI | `.github/workflows/tests.yml` — seven jobs |
 
 ## What this does not prove
 
