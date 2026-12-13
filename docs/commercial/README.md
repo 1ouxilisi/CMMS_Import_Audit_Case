@@ -1,6 +1,6 @@
 # Commercial pack
 
-Four documents for turning the CMMS audit from a portfolio piece into a repeatable service.
+Four documents plus two working CSVs for turning the CMMS audit from a portfolio piece into a repeatable service.
 
 | File | Use |
 |---|---|
