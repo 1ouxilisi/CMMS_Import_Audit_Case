@@ -17,7 +17,7 @@
 - token 形如 `pypi-AgEIcHlwaS5vcmc...`，**只显示一次**，复制后存到密码管理器
 - 不要用账号密码上传，PyPI 已不接受
 
-**3. 上传**（在 `CMMS_pypi/` 目录下执行）
+**3. 上传**（在 `CMMS_Import_Audit_Case/` 目录下执行）
 
 ```bash
 python3 -m twine upload dist/* -u __token__ -p pypi-你的token
