@@ -1,0 +1,15 @@
+include README.md
+include LICENSE
+include pyproject.toml
+include schema.example.json
+include requirements.txt
+recursive-include data *.csv
+recursive-include tests *.py
+prune benchmark
+prune dbt
+prune docs
+prune mcp-server
+prune orchestration
+prune skills
+global-exclude *.pyc *.pyo
+global-exclude __pycache__/*
