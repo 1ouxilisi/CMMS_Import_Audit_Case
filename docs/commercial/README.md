@@ -1,12 +1,13 @@
 # Commercial pack
 
-Three documents for turning the CMMS audit from a portfolio piece into a repeatable service.
+Four documents for turning the CMMS audit from a portfolio piece into a repeatable service.
 
 | File | Use |
 |---|---|
 | [sow.md](sow.md) | Short service order for a paid triage or full audit; replace bracketed fields. |
 | [white-label-license.md](white-label-license.md) | License terms for a CMMS implementation partner that wants to deliver the audit under its own brand. |
 | [design-partner-program.md](design-partner-program.md) | 90-day founding-partner offer, qualification questions and outreach email. |
+| [CMMS_Partner_One_Pager.pdf](CMMS_Partner_One_Pager.pdf) | Two-page partner brief: the problem, the proof, the white-label offer and the 90-day pilot. |
 | [partner-targets.csv](partner-targets.csv) | 14 starting targets across US/Canada, Europe and APAC/Middle East, with time zone and entry angle. |
 | [outreach-tracker.csv](outreach-tracker.csv) | Pre-filled with 14 public contact routes; named contacts only where publicly listed. |
 

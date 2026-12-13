@@ -3,6 +3,8 @@
 > 3 founding partners. 90-day pilot. White-label audit, partner-owned client relationship.
 >
 > 中文说明：这是给 CMMS 实施商/维修承包商/可靠性顾问的合作方案。你不需要改代码，只需要拿一个匿名导出文件来试；报告用你的品牌，引擎和验证由我提供。
+>
+> 2-page partner brief: [CMMS_Partner_One_Pager.pdf](CMMS_Partner_One_Pager.pdf)
 
 ## Who this is for
 
