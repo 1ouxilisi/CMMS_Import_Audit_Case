@@ -35,7 +35,7 @@ cmms-audit path/to/export.csv --schema schema.my_export.json --out out/acme
 **Repo & issue tracker:** https://github.com/1ouxilisi/CMMS_Import_Audit_Case  
 **Reviewer path:** [docs/reviewer-guide.md](https://github.com/1ouxilisi/CMMS_Import_Audit_Case/blob/main/docs/reviewer-guide.md) — a 5-minute check of the result, the numbers and the engineering surface.  
 **Application kit:** [docs/application-kit.md](https://github.com/1ouxilisi/CMMS_Import_Audit_Case/blob/main/docs/application-kit.md) — copy blocks and interview answers.  
-**Commercial pack:** [docs/commercial/](https://github.com/1ouxilisi/CMMS_Import_Audit_Case/blob/main/docs/commercial/) — SOW, white-label license and design-partner program.
+**Commercial pack:** [docs/commercial/](https://github.com/1ouxilisi/CMMS_Import_Audit_Case/blob/main/docs/commercial/) — SOW, white-label license, design-partner program and a two-page partner one-pager.
 
 <img src="https://raw.githubusercontent.com/1ouxilisi/CMMS_Import_Audit_Case/main/docs/preview.png" alt="One-page CMMS import audit case study" width="720">
 
@@ -282,7 +282,7 @@ docs/CMMS_Import_Audit_Case_Study.pdf  # one-page case study
 docs/CMMS_Verification_Addendum.pdf   # one-page v0.14 verification addendum
 docs/reviewer-guide.md        # 5-minute review path
 docs/intake.md                # anonymized CMMS intake note
-docs/commercial/              # SOW, white-label license, design-partner program
+docs/commercial/              # SOW, white-label license, design-partner program, one-pager
 ```
 
 ## License
