@@ -259,6 +259,8 @@ The 1M-row run is a throughput test, not a quality claim: the synthetic file is 
 13 passed
 ```
 
+CI also installs the built wheel in a clean venv and runs `scripts/check_wheel.py`, which checks the version, the `cmms_audit` namespace, the absence of the old top-level modules, and the 141-row sample output.
+
 ## Files
 
 ```text
@@ -275,6 +277,7 @@ orchestration/                # four-op Dagster job + retry + startable daily sc
 benchmark/results.json        # last benchmark output
 scripts/verify_claims.py      # one-command check of every headline number
 scripts/decision_boundary.py  # three-guard decomposition and margins
+scripts/check_wheel.py       # clean-venv wheel namespace + sample check
 mcp-server/                   # TypeScript MCP server + smoke test
 skills/cmms-import-audit/     # portable agent skill + install notes
 dbt/                          # 24-test incremental dbt-duckdb warehouse layer + lineage
