@@ -54,7 +54,7 @@ deactivate
 | `src/cmms_audit/` | 四个模块收进包命名空间；新增 `__init__.py`（版本号）与 `__main__.py`（`python3 -m cmms_audit`） |
 | `src/cli.py` | 保留为 checkout-only 兼容包装器，`python3 src/cli.py ...` 仍可用，但不会装进 wheel |
 | `README.md` | 模块树与入口说明同步；安装后统一用 `cmms-audit` |
-| `MANIFEST.in` | sdist 只带 `src/cmms_audit/`、`data/`、`tests/`、README、LICENSE；`prune` 掉 benchmark（189MB）、dbt、docs、mcp-server |
+| `MANIFEST.in` | sdist 保留 `src/cmms_audit/`、`data/`、`tests/`、README、LICENSE；`prune` 掉 benchmark（189MB）、dbt、docs、mcp-server 和 egg-info 元数据 |
 | `.github/workflows/` | `tests.yml` 增加 package job（build + twine check）；`release.yml` 在 `v*` 标签上走 PyPI Trusted Publishing |
 
 ## 五、已知项
