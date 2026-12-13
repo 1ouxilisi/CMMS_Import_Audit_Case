@@ -62,10 +62,16 @@ deactivate
 
 ## 六、可选：免 token 的自动发布
 
-如果以后想 `git tag v0.16.1 && git push --tags` 就自动发版，用 PyPI 的 Trusted Publishing：
+仓库已内置 `.github/workflows/release.yml`，用 PyPI 的 Trusted Publishing；不需要 token，也不需要把密码放 Secrets。
 
-- PyPI 项目页 → Publishing → 添加 GitHub 仓库 `1ouxilisi/CMMS_Import_Audit_Case`、workflow 名 `release.yml`
-- 仓库里加 `.github/workflows/release.yml`，用 `pypa/gh-action-pypi-publish@release/v1`
-- 不需要 token，也不需要把密码放 Secrets
+1. PyPI 项目页 → Publishing → 添加 GitHub 仓库 `1ouxilisi/CMMS_Import_Audit_Case`、workflow 名 `release.yml`、environment 名 `pypi`。
+2. 打标签并推送：
 
-第一次建议还是手动发，确认包页没问题，再上自动化。
+```bash
+git tag v0.16.0
+git push origin v0.16.0
+```
+
+3. GitHub Actions 会先构建并 `twine check`，再发布到 PyPI。
+
+第一次建议还是先手动发一次，确认包页没问题，再让标签触发自动发布。
